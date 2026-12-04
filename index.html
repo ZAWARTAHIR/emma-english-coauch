@@ -1,0 +1,2466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emma — English Speaking Coach</title>
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"
+} }
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#06080f;
+    --surface:rgba(19,23,41,.72); --surface-solid:#121628; --raised:#191e36; --raised2:#20264a;
+    --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
+    --text:#eef0fa; --muted:#8a93b6; --soft:#c3cae6;
+    --accent:#7b8cff; --accent2:#a77bff; --accent3:#4fd1ff;
+    --green:#34d399; --amber:#fbbf24; --red:#f87171; --blue:#60a5fa;
+    --r-lg:22px; --r:14px; --r-sm:10px;
+    --grad:linear-gradient(135deg,var(--accent),var(--accent2));
+    --shadow:0 20px 50px -20px rgba(0,0,0,.6);
+    --topbar:60px; --side:318px; --chat:400px; --gap:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:Inter,system-ui,sans-serif;font-size:13px;color:var(--text);-webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(900px 600px at 50% -10%, rgba(123,140,255,.16), transparent 60%),
+      radial-gradient(700px 500px at 100% 100%, rgba(167,123,255,.10), transparent 60%),
+      radial-gradient(600px 500px at 0% 100%, rgba(79,209,255,.06), transparent 60%),
+      var(--bg);
+    overflow:hidden}
+  ::selection{background:rgba(123,140,255,.35)}
+  a{color:var(--accent)}
+  code{background:var(--raised2);padding:1px 6px;border-radius:6px;font-size:.92em}
+  *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.12) transparent}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+  .urdu{font-family:"Noto Nastaliq Urdu",serif;direction:rtl;text-align:right;line-height:2;font-size:13px}
+
+  /* ================= top bar ================= */
+  .topbar{height:var(--topbar);display:flex;align-items:center;gap:14px;padding:0 20px;
+    border-bottom:1px solid var(--line);background:rgba(6,8,15,.55);backdrop-filter:blur(14px);position:relative;z-index:30}
+  .iconbtn{display:none;width:38px;height:38px;border-radius:12px;border:1px solid var(--line2);background:var(--raised);color:var(--text);
+    align-items:center;justify-content:center;cursor:pointer;flex:none}
+  .iconbtn:hover{border-color:var(--accent)}
+  .brand{display:flex;align-items:center;gap:10px;flex:none}
+  .logo{width:36px;height:36px;border-radius:12px;background:var(--grad);display:grid;place-items:center;font-size:17px;
+    box-shadow:0 8px 24px -6px rgba(123,140,255,.6)}
+  .brand-name{font-weight:800;font-size:15px;letter-spacing:-.02em}
+  .brand-name span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand-sub{font-size:10.5px;color:var(--muted);margin-top:1px}
+  .now{display:flex;align-items:center;gap:8px;margin:0 auto;padding:6px 14px;border-radius:999px;border:1px solid var(--line2);
+    background:rgba(255,255,255,.03);min-width:0;max-width:46%}
+  .now-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);flex:none}
+  #hName{font-weight:700;font-size:13px;white-space:nowrap}
+  #hRole{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hbtns{display:flex;gap:8px;flex:none}
+  .hbtns .btn{display:inline-flex;align-items:center;gap:7px;padding:8px 13px}
+
+  /* ================= buttons & controls ================= */
+  .btn{white-space:nowrap;background:var(--raised);color:var(--text);border:1px solid var(--line2);border-radius:var(--r-sm);
+    padding:7px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;
+    transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease,filter .15s ease,transform .05s ease}
+  .btn:hover{border-color:rgba(123,140,255,.6);background:var(--raised2)}
+  .btn:active{transform:translateY(1px)}
+  .btn:focus-visible,select:focus-visible,input:focus-visible,.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .btn.primary{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 10px 26px -10px rgba(123,140,255,.8)}
+  .btn.primary:hover{filter:brightness(1.1)}
+  .btn.danger{background:linear-gradient(135deg,#ff7a7a,#e5466a);border-color:transparent;color:#fff;box-shadow:0 10px 26px -10px rgba(248,113,113,.8)}
+  .btn.ghost{background:transparent}
+  .btn.block{width:100%;margin-top:12px}
+  label{font-size:10.5px;font-weight:600;color:var(--muted);display:block;margin:12px 0 5px;text-transform:uppercase;letter-spacing:.07em}
+  label > span[id]{float:right;color:var(--text);font-variant-numeric:tabular-nums;text-transform:none;letter-spacing:0;
+    background:var(--raised2);padding:0 7px;border-radius:6px}
+  select,input[type=text],input[type=password],textarea{width:100%;background:var(--raised);color:var(--text);border:1px solid var(--line2);
+    border-radius:var(--r-sm);padding:8px 11px;font:inherit;font-size:12.5px;transition:border-color .15s,background .15s}
+  select{appearance:none;-webkit-appearance:none;padding-right:30px;cursor:pointer;text-overflow:ellipsis;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238a93b6' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 11px center}
+  select option{background:var(--surface-solid)}
+  select:hover,input[type=text]:hover,input[type=password]:hover{border-color:rgba(123,140,255,.45)}
+  input::placeholder,textarea::placeholder{color:#69729a}
+  textarea{resize:vertical;min-height:70px;line-height:1.5}
+  .invalid{border-color:var(--red) !important;box-shadow:0 0 0 3px rgba(248,113,113,.15)}
+  .profile-chip{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px !important;border-radius:999px !important}
+  .pf-avatar{width:28px;height:28px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;flex:none}
+  #pfName{max-width:120px;overflow:hidden;text-overflow:ellipsis}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;margin:10px 0 4px;border-radius:6px;cursor:pointer;
+    background:linear-gradient(90deg,var(--accent),var(--accent2)) 0/var(--p,50%) 100% no-repeat,rgba(255,255,255,.08)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.4);transition:transform .15s}
+  input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+  input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:4px solid var(--accent)}
+  input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;flex:none;margin:0;cursor:pointer}
+  .check{display:flex;gap:11px;align-items:center;justify-content:space-between;margin-top:16px;padding:10px 12px;border:1px solid var(--line2);border-radius:var(--r-sm);
+    background:var(--raised);font-size:12.5px;line-height:1.35;color:var(--text);text-transform:none;letter-spacing:0;font-weight:600;cursor:pointer}
+  .check span{display:flex;flex-direction:column;gap:2px}
+  .switch{-webkit-appearance:none;appearance:none;width:40px !important;height:22px !important;border-radius:999px;background:rgba(255,255,255,.12);
+    position:relative;transition:background .2s;border:1px solid var(--line2)}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .switch:checked{background:var(--grad);border-color:transparent}
+  .switch:checked::after{transform:translateX(18px)}
+  /* asli <select> chhupa hua (JS isi ko use karta hai), upar sundar buttons */
+  .sr-select{position:absolute !important;width:1px !important;height:1px !important;padding:0 !important;margin:-1px !important;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0 !important}
+  .role-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .role-tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:11px 12px;border-radius:14px;cursor:pointer;text-align:left;
+    background:rgba(255,255,255,.03);border:1px solid var(--line2);color:var(--text);font:inherit;transition:all .18s ease;position:relative}
+  .role-tile:hover{border-color:rgba(123,140,255,.5);background:rgba(123,140,255,.06);transform:translateY(-1px)}
+  .role-tile .rt-ic{font-size:18px;line-height:1;margin-bottom:6px;width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.06)}
+  .role-tile .rt-t{font-weight:700;font-size:12.5px}
+  .role-tile .rt-s{font-size:10.5px;color:var(--muted)}
+  .role-tile.on{border-color:transparent;background:linear-gradient(160deg,rgba(123,140,255,.28),rgba(167,123,255,.14));box-shadow:0 0 0 1.5px var(--accent) inset,0 10px 24px -14px rgba(123,140,255,.9)}
+  .role-tile.on .rt-ic{background:var(--grad)}
+  .role-tile.on::after{content:"✓";position:absolute;top:9px;right:10px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
+  .char-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+  .char-chip{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px 9px;min-width:0;border-radius:14px;cursor:pointer;
+    background:rgba(255,255,255,.03);border:1px solid var(--line2);color:var(--soft);font:inherit;font-size:11.5px;font-weight:600;transition:all .18s ease}
+  .char-chip:hover{border-color:rgba(123,140,255,.5);transform:translateY(-1px)}
+  .cc-av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;overflow:hidden;padding:2px;
+    background:linear-gradient(140deg,var(--c1),var(--c2));box-shadow:0 6px 14px -6px var(--c1);transition:box-shadow .18s,transform .18s}
+  .cc-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#1a1f3d}
+  .char-chip:hover .cc-av{transform:scale(1.05)}
+  .char-chip.on{color:var(--text);border-color:transparent;background:rgba(123,140,255,.12);box-shadow:0 0 0 1.5px var(--accent) inset}
+  .char-chip.on .cc-av{box-shadow:0 0 0 2px var(--surface-solid),0 0 0 4px var(--c1)}
+  .seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+  .seg button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:600;padding:7px 4px;border-radius:9px;cursor:pointer;transition:all .15s}
+  .seg button:hover{color:var(--text)}
+  .seg button.on{background:var(--grad);color:#fff;box-shadow:0 6px 16px -8px rgba(123,140,255,.9)}
+  .voice-row select{flex:1}
+  .voice-row .btn{flex:none}
+  .check small{color:var(--muted);font-size:11px;font-weight:400}
+  .hint{font-size:11px;color:var(--muted);margin-top:5px}
+  .row{display:flex;gap:8px}
+  .row > *{flex:1;min-width:0}
+
+  /* ================= layout ================= */
+  .layout{display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--chat);gap:var(--gap);padding:var(--gap);
+    height:calc(100vh - var(--topbar));height:calc(100dvh - var(--topbar))}
+  .sidebar,.chatpane{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);backdrop-filter:blur(16px);
+    box-shadow:var(--shadow);min-height:0}
+
+  /* ================= sidebar ================= */
+  .sidebar{display:flex;flex-direction:column;overflow:hidden}
+  .tabs{display:flex;gap:4px;margin:12px 12px 6px;padding:4px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+  .tab{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:600;padding:7px 0;border-radius:9px;cursor:pointer;transition:all .15s}
+  .tab:hover{color:var(--text)}
+  .tab.active{background:var(--raised2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.3),inset 0 0 0 1px rgba(255,255,255,.06)}
+  .tab.active svg{color:var(--accent)}
+  .tabpanel{display:none;flex:1;overflow:auto;padding:6px 12px 16px}
+  .tabpanel.active{display:block;animation:fade .2s ease-out}
+  .group{padding:14px;margin-top:10px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));border:1px solid var(--line)}
+  .group-head{display:flex;align-items:center;gap:11px;margin-bottom:2px}
+  .gh-ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:16px;flex:none;
+    background:linear-gradient(140deg,var(--g1),var(--g2));box-shadow:0 8px 18px -10px var(--g1)}
+  .group-sub{font-size:11px;color:var(--muted);margin-top:2px}
+  .group-title{font-size:13px;font-weight:700;color:var(--text);letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+
+  .score-row{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+  .bigscore{font-size:30px;font-weight:800;letter-spacing:-.02em}
+  .bar{height:7px;border-radius:7px;background:rgba(255,255,255,.06);overflow:hidden;margin:10px 0 12px}
+  .bar > div{height:100%;background:linear-gradient(90deg,#34d399,#6ee7b7);width:0;transition:width .4s;border-radius:7px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .stat{display:flex;flex-direction:column-reverse;gap:3px;padding:11px 12px;border-radius:var(--r-sm);background:var(--raised);border:1px solid var(--line)}
+  .stat span{font-size:10.5px;color:var(--muted);line-height:1.3}
+  .stat b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .mistake{border:1px solid var(--line);background:var(--raised);border-radius:var(--r-sm);padding:9px 11px;margin-top:8px;font-size:12px;line-height:1.5}
+  #mistakes{margin-top:4px}
+  .hsess{border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden;background:var(--raised)}
+  .hsess summary{cursor:pointer;padding:10px 12px;display:flex;justify-content:space-between;gap:10px;align-items:center;list-style:none;font-size:12px}
+  .hsess summary:hover{background:var(--raised2)}
+  .hsess summary::-webkit-details-marker{display:none}
+  .hsess .body{padding:8px 12px;border-top:1px solid var(--line);background:rgba(0,0,0,.15)}
+  .hturn{border-bottom:1px solid var(--line);padding:8px 0;font-size:12px}
+  .hitem{display:flex;gap:10px;align-items:center;margin-top:8px;padding:11px 12px;border-radius:14px;cursor:pointer;
+    background:var(--raised);border:1px solid var(--line);transition:background-color .15s,border-color .15s,transform .1s}
+  .hitem:hover{background:var(--raised2);border-color:rgba(123,140,255,.45)}
+  .hitem:active{transform:scale(.99)}
+  .hitem:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .hitem.current{border-color:var(--accent);background:linear-gradient(160deg,rgba(123,140,255,.16),rgba(167,123,255,.06))}
+  .hi-main{flex:1;min-width:0}
+  .hi-group{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:16px 4px 2px}
+  .hi-group:first-child{margin-top:10px}
+  .hi-title{font-size:13px;font-weight:700;color:var(--text);line-height:1.35;overflow:hidden;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}   /* 2 lines tak, phir … */
+  .hi-top{display:flex;align-items:center;gap:8px;font-size:12.5px}
+  .hi-now{font-size:10px;font-weight:700;color:#fff;background:var(--grad);padding:1px 7px;border-radius:999px}
+  .hi-mode{font-size:11.5px;color:var(--soft);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hi-prev{font-size:12px;color:var(--muted);font-style:italic;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hi-meta{font-size:10.5px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hi-side{display:flex;align-items:center;gap:4px;flex:none}
+  .hi-del{width:28px;height:28px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center;opacity:.6}
+  .hitem:hover .hi-del{opacity:1}
+  .hi-del:hover{color:#fff;background:rgba(248,113,113,.85);border-color:transparent}
+  .note{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+
+  /* ================= stage (center avatar) ================= */
+  .stage{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;border-radius:var(--r-lg);overflow:hidden;
+    background:
+      radial-gradient(60% 55% at 50% 42%, rgba(123,140,255,.20), transparent 70%),
+      radial-gradient(40% 30% at 50% 100%, rgba(167,123,255,.14), transparent 70%),
+      linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,0));
+    border:1px solid var(--line)}
+  .stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+    background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);background-size:22px 22px;
+    mask-image:radial-gradient(70% 60% at 50% 45%,#000,transparent)}
+  .stage .warn{margin:14px 14px 0}
+  .avatar-wrap{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:22px 22px 8px;container-type:size}
+  .ring{position:relative;width:var(--tw);height:calc(var(--tw) * 1.25);flex:none;border-radius:28px;padding:3px;cursor:pointer;
+    background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.04));transition:background .3s,box-shadow .3s;
+    box-shadow:0 40px 80px -30px rgba(0,0,0,.8)}
+  .ring.listening{background:linear-gradient(160deg,#34d399,#0e9f6e);animation:pulse 1.8s infinite}
+  .ring.hearing{background:linear-gradient(160deg,#34d399,#0e9f6e);box-shadow:0 0 50px rgba(52,211,153,.45)}
+  .ring.thinking{background:linear-gradient(160deg,#fbbf24,#d97706);box-shadow:0 0 40px rgba(251,191,36,.3)}
+  .ring.speaking{background:var(--grad);box-shadow:0 0 60px rgba(123,140,255,.5)}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.45)}70%{box-shadow:0 0 0 22px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+  #avatar3d,.av3d-node{position:absolute;inset:3px;border-radius:25px;overflow:hidden;display:block;
+    background:radial-gradient(circle at 50% 28%,#4c5594,#1a1f3d 60%,#0e1122)}
+  #avatar3d canvas,.av3d-node canvas{border-radius:0;background:transparent}
+  #av3dMsg,.av3d-msg{position:absolute;left:12px;right:12px;top:45%;text-align:center;font-size:12px;color:#e9ecf5;text-shadow:0 1px 3px #000;pointer-events:none}
+  /* group: ek chat mein kai avatars */
+  .cast{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-content:center;width:100%;height:100%}
+  .avatar-wrap{--tw:min(100cqw, 80cqh)}
+  /* 2+ avatars: tiles poori jagah bharte hain (video call jaisa grid) */
+  .avatar-wrap:not(.n1) .cast{display:grid;gap:14px}
+  .avatar-wrap:not(.n1) .ring{width:auto;height:auto;min-width:0;min-height:0}
+  .avatar-wrap.n2 .cast{grid-template-columns:1fr 1fr;grid-template-rows:1fr}
+  .avatar-wrap.n3 .cast{grid-template-columns:3fr 2fr;grid-template-rows:1fr 1fr}      /* 1 bara (main) + 2 chhote */
+  .avatar-wrap.n3 .cast > .ring:first-child{grid-row:1 / span 2}
+  .avatar-wrap.n4 .cast{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}      /* 2 x 2 */
+  /* lambi / mobile screen: upar-neeche */
+  @container (orientation: portrait){
+    .avatar-wrap.n2 .cast{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+    .avatar-wrap.n3 .cast{grid-template-columns:1fr 1fr;grid-template-rows:3fr 2fr}
+    .avatar-wrap.n3 .cast > .ring:first-child{grid-row:auto;grid-column:1 / span 2}
+  }
+  .avatar-wrap:not(.n1) .charname{font-size:16px}
+  .avatar-wrap:not(.n1) .avinfo{padding:40px 12px 10px}
+  .avatar-wrap:not(.n1) .status{font-size:10.5px;padding:4px 9px 4px 7px}
+  .avatar-wrap:not(.n1) .interim{bottom:66px;font-size:12px}
+  .tile-x{position:absolute;top:10px;left:10px;z-index:3;width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.18);
+    background:rgba(8,10,20,.55);color:#fff;font-size:17px;line-height:1;cursor:pointer;backdrop-filter:blur(8px);display:grid;place-items:center;opacity:.8;transition:all .15s}
+  .tile-x:hover{opacity:1;background:rgba(248,113,113,.85);border-color:transparent}
+  .stage-tools{position:absolute;top:14px;right:14px;z-index:6}
+  .talk-chip{position:absolute;top:14px;left:14px;z-index:6;display:inline-flex;align-items:center;gap:9px;padding:5px 6px 5px 12px;border-radius:999px;
+    font-size:12px;font-weight:600;color:#fff;background:rgba(10,13,25,.6);border:1px solid rgba(167,123,255,.45);backdrop-filter:blur(10px)}
+  .talk-chip[hidden]{display:none}
+  .talk-chip b{font-variant-numeric:tabular-nums;font-weight:800}
+  .tc-dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);box-shadow:0 0 10px var(--accent2);animation:blinkdot 1.4s infinite}
+  .talk-chip button{border:0;border-radius:999px;padding:4px 10px;font:inherit;font-size:11px;font-weight:700;color:#fff;background:rgba(248,113,113,.85);cursor:pointer}
+  .talk-chip button:hover{background:#ef4444}
+  .addav{display:inline-flex;align-items:center;gap:8px;padding:6px 7px 6px 12px;border-radius:999px;cursor:pointer;font:inherit;font-size:12px;font-weight:700;color:#fff;
+    background:rgba(10,13,25,.6);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);box-shadow:0 10px 30px -12px rgba(0,0,0,.6);transition:all .15s}
+  .addav:hover{border-color:var(--accent);background:rgba(123,140,255,.2)}
+  .addav b{font-size:10.5px;padding:2px 8px;border-radius:999px;background:var(--grad)}
+  .addmenu{position:absolute;right:0;top:calc(100% + 8px);width:250px;padding:8px;border-radius:16px;background:rgba(18,22,40,.97);
+    border:1px solid var(--line2);backdrop-filter:blur(16px);box-shadow:0 24px 60px rgba(0,0,0,.55);animation:pop .15s ease-out}
+  .addmenu[hidden]{display:none}
+  .am-title{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:6px 8px 8px}
+  .am-item{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border:0;border-radius:11px;background:transparent;color:var(--text);
+    font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left;transition:background .12s}
+  .am-item:hover:not([disabled]){background:rgba(123,140,255,.15)}
+  .am-item img{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none}
+  .am-item span{flex:1}
+  .am-item em{font-style:normal;font-size:11px;font-weight:700;color:var(--accent)}
+  .am-item[disabled]{opacity:.45;cursor:default}
+  .am-item[disabled] em{color:var(--muted)}
+  .am-note{font-size:11px;color:var(--muted);padding:9px 8px 4px;border-top:1px solid var(--line);margin-top:6px;line-height:1.45}
+  .avinfo{position:absolute;left:3px;right:3px;bottom:3px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;
+    padding:60px 18px 16px;border-radius:0 0 25px 25px;pointer-events:none;
+    background:linear-gradient(180deg,transparent,rgba(6,8,16,.55) 45%,rgba(6,8,16,.92))}
+  .who-box{min-width:0}
+  .charname{font-size:clamp(17px,2.2vw,24px);font-weight:800;letter-spacing:-.02em;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+  .charrole{color:#c9cfee;font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .status{display:inline-flex;align-items:center;gap:7px;flex:none;padding:5px 12px 5px 10px;border-radius:999px;
+    font-weight:700;font-size:11.5px;background:rgba(8,10,20,.6);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px)}
+  .status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+  .avatar-wrap:has(.ring.listening) .status::before,.avatar-wrap:has(.ring.hearing) .status::before{background:var(--green);box-shadow:0 0 10px var(--green)}
+  .avatar-wrap:has(.ring.thinking) .status::before{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+  .avatar-wrap:has(.ring.speaking) .status::before{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+  /* live caption of what you are saying */
+  .interim{position:absolute;left:18px;right:18px;bottom:96px;text-align:center;font-size:14px;font-style:italic;color:#fff;pointer-events:none}
+  .interim:not(:empty){padding:8px 14px;border-radius:12px;background:rgba(8,10,20,.6);backdrop-filter:blur(8px)}
+
+  /* control dock */
+  .dock{position:relative;display:flex;align-items:center;gap:12px;margin:6px auto 18px;padding:8px 8px 8px 8px;width:min(640px,calc(100% - 28px));
+    border-radius:999px;background:linear-gradient(180deg,rgba(28,33,62,.82),rgba(14,17,32,.82));border:1px solid rgba(255,255,255,.1);
+    backdrop-filter:blur(18px);box-shadow:0 18px 50px -18px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.06)}
+  /* mic ka gol icon: mic on ho to hara, aawaz aaye to chamke */
+  .mic-orb{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--muted);
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);transition:all .25s}
+  .dock:has(#startBtn.danger) .mic-orb{color:#062b1d;background:linear-gradient(140deg,#6ee7b7,#22c55e);border-color:transparent;box-shadow:0 0 0 4px rgba(52,211,153,.15)}
+  .dock:has(#meterBar.voice) .mic-orb{box-shadow:0 0 0 6px rgba(52,211,153,.22),0 0 24px rgba(52,211,153,.5)}
+  .dock-info{flex:1;min-width:0;padding-right:4px}
+  .dock-top{display:flex;align-items:center;gap:10px}
+  .micname{flex:0 1 auto;min-width:0;font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* meter: equalizer jaisi bars (mask se) */
+  .meter{position:relative;flex:1 0 70px;max-width:150px;height:10px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;
+    -webkit-mask:repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 5px);mask:repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 5px)}
+  #meterBar{height:100%;width:0;background:var(--muted);transition:width .08s}
+  #meterBar.voice{background:linear-gradient(90deg,#34d399,#a7f3d0)}
+  #meterThr{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.55);left:0}
+  .sub{color:var(--text);font-size:12.5px;font-weight:500;margin-top:3px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sub:empty{display:none}
+  .bigbtn,.hushbtn{flex:none;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;font-size:13.5px;font-weight:700;border-radius:999px}
+  .bigbtn svg,.hushbtn svg{flex:none}
+  .btn.danger.bigbtn{background:rgba(248,113,113,.14);color:#fecaca;border:1px solid rgba(248,113,113,.5);box-shadow:none}
+  .btn.danger.bigbtn:hover{background:rgba(248,113,113,.26);color:#fff}
+  /* Stop talking: sirf tab dikhe jab koi bol/soch raha ho */
+  .hushbtn{white-space:nowrap;color:#fff;background:linear-gradient(135deg,#ff6b6b,#e5466a);border-color:transparent;
+    box-shadow:0 10px 24px -12px rgba(248,113,113,.9);animation:hushIn .22s ease-out}
+  .hushbtn:hover:not([disabled]){filter:brightness(1.1)}
+  .hushbtn[disabled]{display:none}
+  @keyframes hushIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+
+  /* ================= chat pane ================= */
+  .chatpane{display:flex;flex-direction:column;overflow:hidden}
+  .chathead{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .chathead-title{font-weight:800;font-size:14px;letter-spacing:-.01em}
+  .chathead-sub{font-size:11px;color:var(--muted);margin-top:1px}
+  .live-badge{display:none;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#ff8a8a;padding:3px 9px;border-radius:999px;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.3)}
+  body:has(#startBtn.danger) .live-badge{display:inline-block;animation:blinkdot 1.6s infinite}
+  @keyframes blinkdot{50%{opacity:.55}}
+  #chatScroll{flex:1;overflow:auto;padding:16px 16px 10px;min-height:0}
+  #chat{display:flex;flex-direction:column;gap:12px}
+  .msg{max-width:88%;padding:10px 14px;border-radius:18px;font-size:13.5px;line-height:1.55;animation:pop .2s ease-out}
+  .msg.user{align-self:flex-end;background:var(--grad);color:#fff;border-bottom-right-radius:6px;box-shadow:0 10px 24px -12px rgba(123,140,255,.8)}
+  .msg.bot{align-self:flex-start;background:var(--raised);border:1px solid var(--line);border-bottom-left-radius:6px}
+  .msg.bot.pending{display:none}                                  /* abhi bola nahi gaya */
+  .msg.bot.live{border-color:#fb923c;box-shadow:0 0 0 2px rgba(251,146,60,.35),0 12px 28px -14px rgba(251,146,60,.85)}   /* abhi bola ja raha hai */
+  .msg .who{font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;gap:6px}
+  .msg.user .who{color:rgba(255,255,255,.75);justify-content:flex-end}
+  .msg .urdu{color:#b9c2e6}
+  @keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .replay{background:none;border:none;color:var(--accent);cursor:pointer;font:inherit;font-size:11.5px;font-weight:600;padding:0;margin-top:6px;opacity:.9}
+  .replay:hover{opacity:1;text-decoration:underline}
+  #chat > .note{align-self:center;text-align:center;background:rgba(255,255,255,.04);border:1px solid var(--line);padding:5px 12px;border-radius:999px;margin:2px 0;max-width:95%}
+  .fb{align-self:stretch;background:linear-gradient(180deg,rgba(52,211,153,.07),transparent 60%),var(--raised);
+    border:1px solid rgba(52,211,153,.22);border-radius:16px;padding:12px 14px;font-size:12.5px;line-height:1.55;animation:pop .2s ease-out;position:relative}
+  .fb::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--green)}
+  .fb.good{background:linear-gradient(180deg,rgba(96,165,250,.08),transparent 60%),var(--raised);border-color:rgba(96,165,250,.25)}
+  .fb.good::before{background:var(--blue)}
+  .fb b{color:var(--green)}
+  .fb .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+  .fb .fix{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-top:8px}
+  .fb .lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+  .fb .wrong,.wrong{color:#fca5a5}
+  .fb .right,.right{color:#6ee7b7;font-weight:600}
+  .fb .why{color:var(--soft);margin-top:4px}
+  .fb .corrected{background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.22);border-radius:10px;padding:8px 11px;margin-top:5px;color:#eafff6}
+  .fb .tip{margin-top:8px;color:#c4d3ea}
+  .score{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap}
+  .score.hi{background:rgba(52,211,153,.15);color:#6ee7b7}.score.mid{background:rgba(251,191,36,.14);color:#fcd34d}.score.lo{background:rgba(248,113,113,.15);color:#fca5a5}
+  .msg.user .who .score{background:rgba(255,255,255,.2);color:#fff;font-size:10.5px;text-transform:none;letter-spacing:0}
+  .empty{color:var(--muted);text-align:center;margin:12vh auto 0;max-width:300px;line-height:1.7;padding:24px 20px;
+    border:1px dashed var(--line2);border-radius:var(--r-lg);background:rgba(255,255,255,.02)}
+  .empty .wave{font-size:34px;line-height:1;margin-bottom:10px}
+  .empty b{color:var(--text)}
+  .typebar{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+  .typebar input{flex:1;padding:11px 16px;border-radius:999px;font-size:13px;background:rgba(0,0,0,.25)}
+  .sendbtn{width:42px;height:42px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
+
+  /* ================= modals ================= */
+  .modal{position:fixed;inset:0;background:rgba(3,4,10,.6);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .modal.show{display:flex}
+  .modal .box{background:var(--surface-solid);border-radius:var(--r-lg);padding:24px;width:min(520px,94vw);border:1px solid var(--line2);
+    box-shadow:0 30px 80px rgba(0,0,0,.6);animation:pop .2s ease-out;max-height:90vh;overflow:auto}
+  .modal h3{font-size:16px;margin:0 0 6px}
+  .modal ol{padding-left:18px;color:var(--soft);font-size:12.5px;line-height:1.8}
+  .warn{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.35);color:#ffd99a;padding:10px 12px;border-radius:12px;font-size:12px;display:none}
+  .scrim{display:none}
+
+  /* ================= responsive ================= */
+  @media (max-width:1280px){
+    :root{--chat:360px}
+    .iconbtn{display:inline-flex}
+    .layout{grid-template-columns:minmax(0,1fr) var(--chat)}
+    .sidebar{position:fixed;z-index:40;top:calc(var(--topbar) + 10px);left:10px;bottom:10px;width:min(340px,calc(100vw - 20px));
+      background:var(--surface-solid);transform:translateX(calc(-100% - 20px));transition:transform .25s ease}
+    body.drawer-open .sidebar{transform:none}
+    .scrim{position:fixed;inset:0;top:var(--topbar);background:rgba(3,4,10,.55);backdrop-filter:blur(3px);z-index:35}
+    body.drawer-open .scrim{display:block}
+  }
+  @media (max-width:900px){
+    body{overflow:auto}
+    .layout{display:flex;flex-direction:column;height:auto;gap:12px;padding:12px}
+    .stage{height:min(78svh,720px);flex:none}
+    .chatpane{height:80svh;flex:none}
+    .now{display:none}
+    .brand{margin-right:auto}
+    .dock{gap:8px;padding:6px;margin-bottom:12px}
+    .bigbtn,.hushbtn{height:40px;padding:0 15px;font-size:12.5px}
+    .mic-orb{width:40px;height:40px}
+  }
+  @media (max-width:520px){
+    .topbar{padding:0 12px;gap:10px}
+    .brand-sub{display:none}
+    .hbtns .btn span:not(.pf-avatar){display:none}
+    .profile-chip{padding:4px !important}
+    .hbtns .btn{padding:9px 10px}
+    .hushbtn span,.bigbtn span{display:none}
+    .bigbtn,.hushbtn{width:40px;padding:0;justify-content:center}
+    .meter{display:none}
+    .avatar-wrap{padding:12px 12px 6px}
+    .stage{height:68svh}
+    .avinfo{padding:44px 14px 12px}
+    .interim{bottom:80px}
+    .msg{max-width:94%}
+  }
+  @media (prefers-reduced-motion:reduce){ *{animation:none !important;transition:none !important} }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn" id="menuBtn" type="button" aria-label="Open settings panel" title="Settings, progress & history">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <div class="brand">
+    <span class="logo">🎙</span>
+    <div class="brand-text">
+      <div class="brand-name">Speak<span>Coach</span></div>
+      <div class="brand-sub">AI English practice</div>
+    </div>
+  </div>
+  <div class="now">
+    <span class="now-dot"></span>
+    <span id="hName">Emma</span>
+    <span id="hRole">Your English Speaking Coach</span>
+  </div>
+  <div class="hbtns">
+    <button class="btn profile-chip" id="profileBtn" type="button" title="Your profile">
+      <span class="pf-avatar" id="pfInitial">?</span><span id="pfName">Profile</span>
+    </button>
+    <button class="btn" id="clearBtn" type="button" title="Start a new conversation">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>New chat</span>
+    </button>
+    <button class="btn" id="settingsBtn" type="button" title="API key & model">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4M18 5l2 2M15 8l2 2"/></svg><span>API key</span>
+    </button>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- ===== LEFT: sidebar (settings / progress / history) ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="tabs" role="tablist">
+      <button class="tab active" type="button" data-tab="setup"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Setup</button>
+      <button class="tab" type="button" data-tab="progress"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>Progress</button>
+      <button class="tab" type="button" data-tab="history"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>History</button>
+    </div>
+
+    <div class="tabpanel active" data-panel="setup">
+      <section class="group">
+        <div class="group-head"><span class="gh-ic" style="--g1:#7b8cff;--g2:#a77bff">🎭</span><div><div class="group-title">Scenario</div><div class="group-sub">Each scenario keeps its own chat</div></div></div>
+        <select id="mode" class="sr-select" aria-label="Role / scenario">
+          <option value="free">💬 Free conversation (daily life)</option>
+          <option value="office">💼 UK client call (office English)</option>
+          <option value="pron">🗣 Pronunciation & accent</option>
+          <option value="interview">🎯 Job interview / roleplay</option>
+        </select>
+        <div class="role-grid" data-for="mode">
+          <button type="button" class="role-tile" data-value="free"><span class="rt-ic">💬</span><span class="rt-t">Free talk</span><span class="rt-s">Daily life chat</span></button>
+          <button type="button" class="role-tile" data-value="office"><span class="rt-ic">💼</span><span class="rt-t">Client call</span><span class="rt-s">Office English</span></button>
+          <button type="button" class="role-tile" data-value="pron"><span class="rt-ic">🗣</span><span class="rt-t">Pronunciation</span><span class="rt-s">Accent &amp; sounds</span></button>
+          <button type="button" class="role-tile" data-value="interview"><span class="rt-ic">🎯</span><span class="rt-t">Interview</span><span class="rt-s">Job roleplay</span></button>
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-head"><span class="gh-ic" style="--g1:#f472b6;--g2:#fb923c">👤</span><div><div class="group-title">Character</div><div class="group-sub">Same chat — new face &amp; voice</div></div></div>
+        <select id="char" class="sr-select" aria-label="Character">
+          <option value="emma">Emma</option>
+          <option value="james">James</option>
+          <option value="sophie">Sophie</option>
+          <option value="daniel">Daniel</option>
+        </select>
+        <div class="char-row" data-for="char">
+          <button type="button" class="char-chip" data-value="emma"><span class="cc-av" style="--c1:#f472b6;--c2:#a78bfa"><img src="data:image/jpeg;base64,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" alt="Emma"></span><span class="cc-n">Emma</span></button>
+          <button type="button" class="char-chip" data-value="james"><span class="cc-av" style="--c1:#fbbf24;--c2:#f97316"><img src="data:image/jpeg;base64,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" alt="James"></span><span class="cc-n">James</span></button>
+          <button type="button" class="char-chip" data-value="sophie"><span class="cc-av" style="--c1:#2dd4bf;--c2:#38bdf8"><img src="data:image/jpeg;base64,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" alt="Sophie"></span><span class="cc-n">Sophie</span></button>
+          <button type="button" class="char-chip" data-value="daniel"><span class="cc-av" style="--c1:#60a5fa;--c2:#6366f1"><img src="data:image/jpeg;base64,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" alt="Daniel"></span><span class="cc-n">Daniel</span></button>
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-head"><span class="gh-ic" style="--g1:#34d399;--g2:#22d3ee">🌍</span><div><div class="group-title">Language</div><div class="group-sub">Accent, your speech &amp; Urdu help</div></div></div>
+        <label>Coach accent</label>
+        <select id="accent" class="sr-select" aria-label="Accent">
+          <option value="en-GB">British (UK)</option>
+          <option value="en-US">American (US)</option>
+        </select>
+        <div class="seg" data-for="accent">
+          <button type="button" data-value="en-GB">British</button>
+          <button type="button" data-value="en-US">American</button>
+        </div>
+        <label>I speak</label>
+        <select id="recLang">
+          <option value="en-IN">English (Pakistani accent) ✓</option>
+          <option value="en-GB">English (UK)</option>
+          <option value="en-US">English (US)</option>
+          <option value="ur-PK">اردو Urdu</option>
+        </select>
+        <label>Urdu help</label>
+        <select id="urduHelp" class="sr-select" aria-label="Urdu help">
+          <option value="mistakes">Only for mistakes</option>
+          <option value="always">With every reply</option>
+          <option value="off">Off (English only)</option>
+        </select>
+        <div class="seg" data-for="urduHelp">
+          <button type="button" data-value="mistakes">Mistakes</button>
+          <button type="button" data-value="always">Always</button>
+          <button type="button" data-value="off">Off</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-head"><span class="gh-ic" style="--g1:#fbbf24;--g2:#f472b6">🔊</span><div><div class="group-title">Voice</div><div class="group-sub">How your coach sounds &amp; waits</div></div></div>
+        <span id="voiceLbl" hidden>Emma</span>
+        <div class="row voice-row"><select id="voice" aria-label="Voice"></select><button class="btn" id="testVoice" type="button" title="Play a sample">▶ Test</button></div>
+        <label>Speech speed <span id="rateVal">0.95</span></label>
+        <input type="range" id="rate" min="0.6" max="1.3" step="0.05" value="0.95">
+        <label>Reply delay (sec) <span id="pauseVal">0.9</span></label>
+        <input type="range" id="pause" min="0.4" max="3" step="0.1" value="0.9">
+        <label class="check">
+          <span>Headphones mode<small>Turn on only when wearing headphones</small></span>
+          <input type="checkbox" id="headphones" class="switch">
+        </label>
+        <label>Background voices</label>
+        <select id="micFocus" class="sr-select" aria-label="Background voices">
+          <option value="off">Allow</option>
+          <option value="normal" selected>Filter</option>
+          <option value="strict">Strict</option>
+        </select>
+        <div class="seg" data-for="micFocus">
+          <button type="button" data-value="off">Allow</button>
+          <button type="button" data-value="normal">Filter</button>
+          <button type="button" data-value="strict">Strict</button>
+        </div>
+        <div class="hint">Filter: only your close voice is heard. Strict: also ignores people sitting near you — speak close to the mic.</div>
+      </section>
+    </div>
+
+    <div class="tabpanel" data-panel="progress">
+      <div class="group">
+        <div class="group-head"><span class="gh-ic" style="--g1:#34d399;--g2:#22d3ee">🎯</span><div><div class="group-title">Session accuracy</div><div class="group-sub">This conversation so far</div></div></div>
+        <div class="score-row"><div class="bigscore" id="sAvg">—</div></div>
+        <div class="bar"><div id="sAvgBar"></div></div>
+        <div class="stats">
+          <div class="stat"><span>Sentences</span><b id="sSpoken">0</b></div>
+          <div class="stat"><span>Perfect (90%+)</span><b id="sCorrect">0</b></div>
+          <div class="stat"><span>Words</span><b id="sWords">0</b></div>
+          <div class="stat"><span>Mistakes</span><b id="sMist">0</b></div>
+        </div>
+        <button class="btn block" id="historyBtn" type="button">View conversation history →</button>
+      </div>
+      <div class="group">
+        <div class="group-head"><span class="gh-ic" style="--g1:#f87171;--g2:#fb923c">📝</span><div><div class="group-title">Mistakes notebook</div><div class="group-sub">Revise these every day</div></div></div>
+        <div id="mistakes"></div>
+        <button class="btn ghost block" id="clearMistakes" type="button">Clear notebook</button>
+      </div>
+    </div>
+
+    <div class="tabpanel" data-panel="history">
+      <div class="group">
+        <div class="group-head"><span class="gh-ic" style="--g1:#7b8cff;--g2:#22d3ee">🕘</span><div><div class="group-title">Past conversations</div><div class="group-sub">Open one to continue it</div></div></div>
+        <div id="historyList"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== CENTER: avatar stage ===== -->
+  <main class="stage">
+    <div class="warn" id="browserWarn">Please use Google Chrome or Microsoft Edge — this browser has no voice recognition.</div>
+    <div class="talk-chip" id="talkChip" hidden>
+      <span class="tc-dot"></span><span>Talking · <b id="talkLeft">0:00</b> left</span>
+      <button type="button" id="talkEnd" title="End talk time">End</button>
+    </div>
+    <div class="stage-tools">
+      <button class="addav" id="addAvBtn" type="button" title="Add more avatars to this conversation">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7M19 8v6M16 11h6"/></svg>
+        <span>Add avatar</span><b id="castCount">1/4</b>
+      </button>
+      <div class="addmenu" id="addMenu" hidden></div>
+    </div>
+    <div class="avatar-wrap n1">
+      <div class="cast" id="cast">
+      <div class="ring" id="ring" title="Click to stop speaking">
+        <div id="avatar3d"></div>
+        <div id="av3dMsg"></div>
+        <div class="interim" id="interim"></div>
+        <div class="avinfo">
+          <div class="who-box">
+            <div class="charname" id="charName">Emma</div>
+            <div class="charrole" id="charRole">English coach</div>
+          </div>
+          <div class="status" id="status">Ready</div>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <div class="dock">
+      <div class="mic-orb" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg></div>
+      <div class="dock-info">
+        <div class="dock-top"><span class="micname" id="micName">Microphone</span><div class="meter"><div id="meterBar"></div><div id="meterThr"></div></div></div>
+        <div class="sub" id="sub">Press Start, then just talk.</div>
+      </div>
+      <button class="btn hushbtn" id="hushBtn" type="button" title="Make the avatars stop talking (Esc)" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="3"/></svg><span>Stop talking</span></button>
+      <button class="btn primary bigbtn" id="startBtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg><span>Start conversation</span></button>
+    </div>
+  </main>
+
+  <!-- ===== RIGHT: conversation ===== -->
+  <section class="chatpane">
+    <div class="chathead">
+      <div>
+        <div class="chathead-title">Conversation</div>
+        <div class="chathead-sub">Live transcript & corrections</div>
+      </div>
+      <span class="live-badge">● LIVE</span>
+    </div>
+    <div id="chatScroll">
+      <div id="chat">
+        <div class="empty" id="empty">
+          <div class="wave">👋</div>
+          <b id="welcomeName">Welcome</b><br>
+          Add your API key, then press <b>Start Conversation</b> and speak in English.
+        </div>
+      </div>
+    </div>
+    <form class="typebar" id="typeForm">
+      <input type="text" id="typeInput" placeholder="Type a message…" autocomplete="off">
+      <button class="btn primary sendbtn" type="submit" aria-label="Send">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+  </section>
+</div>
+<div class="scrim" id="scrim"></div>
+
+<!-- profile modal -->
+<div class="modal" id="profileModal">
+  <div class="box">
+    <h3>Your profile</h3>
+    <div class="note" style="margin-top:0">Your coach uses this to personalise every conversation. It is saved only in this browser.</div>
+    <label>Your name</label>
+    <input type="text" id="pfNameIn" maxlength="40" placeholder="e.g. Ayesha" autocomplete="given-name">
+    <div class="row">
+      <div><label>City / country</label><input type="text" id="pfCity" maxlength="60" placeholder="e.g. Lahore, Pakistan"></div>
+      <div><label>First language</label><input type="text" id="pfLang" maxlength="30" placeholder="Urdu"></div>
+    </div>
+    <label>Work / study</label>
+    <input type="text" id="pfJob" maxlength="120" placeholder="e.g. Operations Manager at a marketing agency">
+    <label>English level</label>
+    <select id="pfLevel">
+      <option value="beginner">Beginner</option>
+      <option value="intermediate" selected>Intermediate</option>
+      <option value="advanced">Advanced</option>
+    </select>
+    <label>Goals &amp; interests</label>
+    <textarea id="pfAbout" rows="3" maxlength="300" placeholder="e.g. calls with UK clients, job interviews, cricket, travel"></textarea>
+    <div class="row" style="margin-top:18px">
+      <button class="btn" id="closeProfile" type="button">Cancel</button>
+      <button class="btn primary" id="saveProfile" type="button">Save profile</button>
+    </div>
+  </div>
+</div>
+<!-- settings modal -->
+<div class="modal" id="settings">
+  <div class="box">
+    <h3>Settings</h3>
+    <div class="note" style="font-size:12.5px">Works with a Claude or Gemini API key — detected automatically.</div>
+    <ol>
+      <li><b>Claude (paid):</b> <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> → add credit in Billing → API Keys → Create key (<code>sk-ant-...</code>).</li>
+      <li><b>Gemini (free):</b> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → Create API key (<code>AIza...</code>).</li>
+      <li>Paste the key below and press <b>Save & Test</b>.</li>
+    </ol>
+    <label>API key</label>
+    <input type="password" id="apiKey" placeholder="sk-ant-…  or  AIza…">
+    <label>Model</label>
+    <select id="model"><option value="gemini-flash-latest">gemini-flash-latest</option></select>
+    <div class="note" id="testResult">Your key is stored only in this browser.</div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="closeSettings">Close</button>
+      <button class="btn primary" id="saveSettings">Save & Test</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const store = {
+    get(k, d){ try{ const v = localStorage.getItem('emma_'+k); return v===null ? d : JSON.parse(v);}catch(e){return d;} },
+    set(k, v){ try{ localStorage.setItem('emma_'+k, JSON.stringify(v)); }catch(e){} }
+  };
+
+  // ---------- state ----------
+  let ignoreUntil = 0, turnId = 0, active = false, state = 'idle', recognition = null, recRunning = false;
+  let silenceTimer = null, history = [], speakingUtter = null, mouthTimer = null;
+  const stats = { spoken:0, correct:0, words:0, scores:[], mist:0 };
+  let sessions = store.get('sessions', []), session = null;
+  function ensureSession(){
+    if(session) return session;
+    session = { id: Date.now(), start: new Date().toISOString(), mode: roleLabel(), modeKey: $('mode').value, charKey: $('char').value, turns: [], msgs: [], ai: [] };
+    sessions.push(session); sessions = sessions.slice(-50); return session;
+  }
+  function saveSessions(){
+    if(session) session.ai = history.slice(-40);
+    for(let i=0;i<10;i++){
+      try{ localStorage.setItem('emma_sessions', JSON.stringify(sessions)); return; }
+      catch(e){ if(sessions.length<=1) return; sessions.shift(); }
+    }
+  }
+  function statsFrom(sess){
+    const t = sess.turns||[];
+    Object.assign(stats, { spoken:t.length, words:t.reduce((a,x)=>a+x.text.split(/\s+/).filter(Boolean).length,0),
+      scores:t.map(x=>x.score).filter(Number.isFinite), mist:t.reduce((a,x)=>a+(x.mistakes||[]).length,0),
+      correct:t.filter(x=>x.score>=90).length });
+    updateStats();
+  }
+  function openSession(sess, note){
+    stopAll();
+    // chat apne role ke saath khulti hai; character wahi rehta hai jo user ne chuna hai
+    if(sess.modeKey && ROLES[sess.modeKey]){ $('mode').value = sess.modeKey; store.set('mode', sess.modeKey); }
+    loadAvatar();
+    session = sess; history = (sess.ai||[]).slice(); $('chat').innerHTML='';
+    const msgs = (sess.msgs && sess.msgs.length) ? sess.msgs
+      : (sess.turns||[]).flatMap(t=>[{r:'u',t:t.text,s:t.score},{r:'f',fb:{score:t.score,mistakes:t.mistakes,corrected:t.corrected}}]);
+    msgs.forEach(m=>{
+      if(m.r==='u'){ const b=addMsg('user', m.t); if(Number.isFinite(m.s)){ const x=document.createElement('span'); x.className='score '+scoreClass(m.s); x.textContent='🎯 '+m.s+'%'; b.querySelector('.who').appendChild(x);} }
+      else if(m.r==='f') addFeedback(m.fb);
+      else if(m.r==='b') addMsg('bot', m.t, ($('urduHelp').value!=='off' && m.u) ? m.u : '', m.n || 'Emma');
+    });
+    statsFrom(sess);
+    if(note) addSystemNote(note);
+    setState('idle', 'Press Start to continue.');
+  }
+  let mistakes = store.get('mistakes', []);
+
+  // ---------- restore settings ----------
+  $('headphones').checked = store.get('headphones', false);
+  $('headphones').addEventListener('change', ()=>{ store.set('headphones',$('headphones').checked); });
+  $('testVoice').onclick = ()=>{ stopSpeech(); speak('Hello '+(profile().name || 'there')+'! This is how I sound. Can you hear me clearly?'); };
+  ['mode','char','accent','recLang','urduHelp','rate','pause','micFocus'].forEach(id=>{
+    const v = store.get(id==='pause'?'pause5':id, null); if(v!==null) $(id).value = v;
+    $(id).addEventListener('change', ()=>{ store.set(id==='pause'?'pause5':id, $(id).value); onSettingChange(id); });
+  });
+  $('rateVal').textContent = $('rate').value; $('pauseVal').textContent = $('pause').value;
+  $('rate').addEventListener('input', ()=> $('rateVal').textContent = $('rate').value);
+  $('pause').addEventListener('input', ()=> $('pauseVal').textContent = $('pause').value);
+  $('apiKey').value = store.get('apiKey','');
+  const savedModel = store.get('model', null);
+  if(savedModel){ setModelOptions([savedModel], savedModel); }
+
+  function onSettingChange(id){
+    if(id==='accent') fillVoices();
+    if(id==='recLang' && recognition){ recognition.lang = $('recLang').value; restartRec(); }
+    // Character badla: sirf chehra/awaaz/naam — chat aur history wahi rehti hai
+    if(id==='char'){
+      const nowMain = $('char').value;
+      const oldMain = prevMain;
+      if(prevMain && prevMain !== nowMain && castExtras.includes(nowMain)) castExtras = castExtras.map(x => x === nowMain ? prevMain : x);
+      if(oldMain && oldMain !== nowMain && CHARS[oldMain]){
+        sceneNote(CHARS[nowMain].name + ' is now leading the conversation' + (castExtras.includes(oldMain) ? ' (' + CHARS[oldMain].name + ' is still here).' : '; ' + CHARS[oldMain].name + ' has left and must not speak any more.'));
+      }
+      loadAvatar(); fillVoices();
+      if(session){ session.charKey = $('char').value; saveSessions(); }
+      if($('chat').querySelector('.msg')) addSystemNote(CH().name+' joined — same conversation continues.');
+      if(!active) setState('idle','Press Start — '+CH().name+' is ready.');
+    }
+    // Role badla: har role ki apni chat — us role ki pichli chat kholo, warna nayi shuru karo
+    if(id==='mode'){
+      const wasActive = active;
+      if(wasActive){ turnId++; stopSpeech(); }
+      saveSessions();
+      const role = $('mode').value;
+      const prev = sessions.slice().reverse().find(s=> s.modeKey===role && ((s.msgs&&s.msgs.length)||(s.turns&&s.turns.length)));
+      if(prev){ openSession(prev, 'Back to your '+roleLabel()+' chat.'); return; }
+      loadAvatar();
+      history=[]; session=null; Object.assign(stats,{spoken:0,correct:0,words:0,scores:[],mist:0}); updateStats();
+      $('chat').innerHTML=''; addSystemNote('New '+roleLabel()+' chat with '+CH().name+'.');
+      if(wasActive){ setState('listening'); startRec(); } else setState('idle','Press Start — '+CH().name+' is ready.');
+    }
+  }
+
+  // ---------- user profile (naam aur info — hard-coded naam ki jagah) ----------
+  function profile(){
+    const p = store.get('profile', {}) || {}, t = x => String(x||'').trim();
+    return { name:t(p.name), city:t(p.city), lang:t(p.lang) || 'Urdu', job:t(p.job), level:t(p.level) || 'intermediate', about:t(p.about) };
+  }
+  const learnerName = ()=> profile().name || 'the learner';
+  function applyProfile(){
+    const p = profile();
+    $('pfName').textContent = p.name || 'Profile';
+    $('pfInitial').textContent = p.name ? p.name.charAt(0).toUpperCase() : '?';
+    const w = $('welcomeName'); if(w) w.textContent = p.name ? 'Welcome, '+p.name : 'Welcome';
+  }
+  function openProfile(){
+    const p = store.get('profile', {}) || {};
+    $('pfNameIn').value = p.name || ''; $('pfCity').value = p.city || ''; $('pfLang').value = p.lang || '';
+    $('pfJob').value = p.job || ''; $('pfLevel').value = p.level || 'intermediate'; $('pfAbout').value = p.about || '';
+    $('pfNameIn').classList.remove('invalid');
+    $('profileModal').classList.add('show'); setTimeout(()=> $('pfNameIn').focus(), 60);
+  }
+  $('profileBtn').onclick = openProfile;
+  $('closeProfile').onclick = ()=> $('profileModal').classList.remove('show');
+  $('pfNameIn').addEventListener('input', ()=> $('pfNameIn').classList.remove('invalid'));
+  $('saveProfile').onclick = ()=>{
+    const name = $('pfNameIn').value.trim();
+    if(!name){ $('pfNameIn').classList.add('invalid'); $('pfNameIn').focus(); return; }
+    store.set('profile', { name, city:$('pfCity').value.trim(), lang:$('pfLang').value.trim(), job:$('pfJob').value.trim(), level:$('pfLevel').value, about:$('pfAbout').value.trim() });
+    applyProfile();
+    $('profileModal').classList.remove('show');
+    if(!store.get('apiKey','')) setTimeout(openSettings, 250);   // pehli dafa: profile ke baad API key
+  };
+  applyProfile();
+
+  // ---------- characters ----------
+  const CHARS = {
+    // Character = sirf kaun hai (chehra, awaaz, naam). Kya kaam kar raha hai wo ROLES mein hai.
+    emma:      { id:'emma',   name:'Emma',   gender:'F', pitch:1.0,
+                 v:{GB:[/Google UK English Female/i,/Kate|Serena|Libby|Sonia|Martha|Stephanie|Female/i], US:[/Google US English/i,/Samantha|Jenny|Aria|Female/i]}},
+    james:     { id:'james',  name:'James',  gender:'M', pitch:1.0,
+                 v:{GB:[/Google UK English Male/i,/Daniel|Arthur|Oliver|Ryan|Male/i], US:[/Alex|Fred|Aaron|Guy|Davis|Tom|Male/i]} },
+    sophie:    { id:'sophie', name:'Sophie', gender:'F', pitch:1.12,
+                 v:{GB:[/Google UK English Female/i,/Kate|Serena|Libby|Sonia|Female/i], US:[/Samantha|Google US English|Female/i]} },
+    daniel:    { id:'daniel', name:'Daniel', gender:'M', pitch:0.95,
+                 v:{GB:[/^Daniel/i,/Google UK English Male/i,/Male/i], US:[/Alex|Fred|Aaron|Male/i]} },
+  };
+  // Role / scenario = kya practice ho rahi hai. Har role ki apni alag chat hoti hai; character badalne se chat nahi badalti.
+  const ROLES = {
+    free:      { title:'English coach',                  persona:'a warm, encouraging, patient English speaking coach from London' },
+    office:    { title:'UK client · Marketing Director', persona:"a friendly but busy Marketing Director at a UK company in Manchester, who is a client of {name}'s company. Stay in character as the client" },
+    pron:      { title:'Pronunciation coach',            persona:'a cheerful British pronunciation and accent coach' },
+    interview: { title:'Interviewer · HR Manager',       persona:'a professional but kind HR manager interviewing {name} for a job at a UK company. Stay in character as the interviewer' },
+  };
+  const DEFAULT_CHAR = { free:'emma', office:'james', pron:'sophie', interview:'daniel' }; // purani settings ke liye
+  const ROLE = ()=> ROLES[$('mode').value] || ROLES.free;
+  const CH = ()=>{ const c = CHARS[$('char').value] || CHARS.emma, r = ROLE(); return Object.assign({}, c, { role:r.title, persona:r.persona.split('{name}').join(learnerName()) }); };
+  const roleLabel = ()=> (($('mode').selectedOptions[0] || {}).text || 'Conversation').replace(/^[^A-Za-z]+/, '');
+  if(!ROLES[$('mode').value]) $('mode').value = 'free';
+  if(!CHARS[$('char').value] || store.get('char', null)===null) $('char').value = DEFAULT_CHAR[$('mode').value] || 'emma'; // pehli dafa: purana jora
+
+  // ---------- 3D avatar (three.js) — neeche wala module window.Avatar3D banata hai ----------
+  function av3d(fn, ...a){
+    if(!window.Avatar3D || window.Avatar3D.failed || typeof window.Avatar3D[fn] !== 'function') return;
+    try{ window.Avatar3D[fn](...a); }catch(e){ console.warn('3D avatar:', e); }
+  }
+  function show3D(){ if(window.Avatar3D && !window.Avatar3D.failed) window.Avatar3D.show(CH().id, CH().name); }
+  window.addEventListener('avatar3d-ready', show3D);
+  window.addEventListener('avatar3d-failed', ()=>{ $('av3dMsg').textContent = '3D avatar could not load — check your internet and refresh.'; });
+
+  function loadAvatar(){
+    const c = CH();
+    show3D();
+    $('charName').textContent = c.name; $('charRole').textContent = c.role;
+    $('hName').textContent = c.name; $('hRole').textContent = c.role;
+    $('voiceLbl').textContent = c.name;
+    $('ring').title = 'Click to stop '+c.name;
+    if(typeof syncPickers === 'function') syncPickers();
+    if(typeof renderCast === 'function') renderCast();
+  }
+  // ---------- group conversation: ek hi chat mein 4 tak avatars, sab real time mein bolte hain ----------
+  const MAX_CAST = 4;
+  let prevMain = null;   // pichla main character (swap ke liye)
+  let castExtras = (store.get('cast', []) || []).filter(id => CHARS[id]);
+  const castIds = ()=>{ const p = $('char').value; return [p, ...castExtras.filter(id => id !== p)].slice(0, MAX_CAST); };
+  const isGroup = ()=> castIds().length > 1;
+  const tileKey = id => id === castIds()[0] ? 'main' : 'x-'+id;
+  // AI ke "speaker" naam se cast ka member (na mile to main avatar)
+  function castMember(name){
+    const ids = castIds(), n = String(name || '').trim().toLowerCase();
+    const id = ids.find(i => CHARS[i].name.toLowerCase() === n) || ids.find(i => n && n.includes(CHARS[i].name.toLowerCase())) || ids[0];
+    return { id, key: tileKey(id), name: CHARS[id].name };
+  }
+  const mainMember = ()=> castMember('');
+  function mountTile(t){
+    if(t.dataset.mounted || !window.Avatar3D || window.Avatar3D.failed || !window.Avatar3D.mount) return;
+    const id = t.dataset.char;
+    window.Avatar3D.mount('x-'+id, t.querySelector('.av3d-node'), t.querySelector('.av3d-msg'));
+    window.Avatar3D.showIn('x-'+id, id, CHARS[id].name);
+    t.dataset.mounted = '1';
+  }
+  function renderCast(){
+    castExtras = castExtras.filter((id, i, a) => CHARS[id] && id !== $('char').value && a.indexOf(id) === i).slice(0, MAX_CAST - 1);
+    store.set('cast', castExtras);
+    const box = $('cast'), want = new Set(castExtras);
+    box.querySelectorAll('.ring.extra').forEach(t => {
+      if(!want.has(t.dataset.char)){ if(t.dataset.mounted) av3d('unmount', 'x-'+t.dataset.char); t.remove(); }
+    });
+    castExtras.forEach(id => {
+      let t = box.querySelector('.ring.extra[data-char="'+id+'"]');
+      if(!t){
+        t = document.createElement('div');
+        t.className = 'ring extra'; t.dataset.char = id; t.title = 'Click to stop speaking';
+        t.innerHTML = '<div class="av3d-node"></div><div class="av3d-msg"></div>'
+          + '<button class="tile-x" type="button" title="Remove '+CHARS[id].name+'" aria-label="Remove '+CHARS[id].name+'">×</button>'
+          + '<div class="avinfo"><div class="who-box"><div class="charname">'+CHARS[id].name+'</div><div class="charrole"></div></div></div>';
+        box.appendChild(t);
+      }
+      t.querySelector('.charrole').textContent = ROLE().title;
+      mountTile(t);
+    });
+    prevMain = $('char').value;
+    const n = castIds().length, wrap = document.querySelector('.avatar-wrap');
+    wrap.classList.remove('n1','n2','n3','n4'); wrap.classList.add('n'+n);
+    $('castCount').textContent = n + '/' + MAX_CAST;
+    renderAddMenu();
+  }
+  function renderAddMenu(){
+    const ids = castIds(), full = ids.length >= MAX_CAST;
+    $('addMenu').innerHTML = '<div class="am-title">Add to this conversation</div>' + Object.keys(CHARS).map(id => {
+      const inCast = ids.includes(id), img = document.querySelector('.char-chip[data-value="'+id+'"] img');
+      return '<button type="button" class="am-item" data-add="'+id+'"'+(inCast || full ? ' disabled' : '')+'>'
+        + (img ? '<img src="'+img.src+'" alt="">' : '') + '<span>'+CHARS[id].name+'</span>'
+        + '<em>'+(inCast ? 'In chat' : (full ? 'Max '+MAX_CAST : '+ Add'))+'</em></button>';
+    }).join('') + '<div class="am-note">Everyone joins this chat and replies in real time.</div>';
+  }
+  $('addAvBtn').onclick = (e)=>{ e.stopPropagation(); renderAddMenu(); $('addMenu').hidden = !$('addMenu').hidden; };
+  document.addEventListener('click', e => { if(!e.target.closest('.stage-tools')) $('addMenu').hidden = true; });
+  const idByName = n => Object.keys(CHARS).find(i => CHARS[i].name.toLowerCase() === String(n || '').trim().toLowerCase());
+  function addToCast(id){
+    if(!CHARS[id] || castIds().includes(id)) return false;
+    if(castIds().length >= MAX_CAST){ addSystemNote('Max '+MAX_CAST+' avatars in one conversation — '+CHARS[id].name+' could not join.'); return false; }
+    castExtras.push(id); renderCast();
+    sceneNote(CHARS[id].name + ' has joined the conversation and can speak now.');
+    if($('chat').querySelector('.msg')) addSystemNote(CHARS[id].name+' joined the conversation.');
+    return true;
+  }
+  function removeFromCast(id){
+    if(!CHARS[id] || !castIds().includes(id)) return false;
+    if(id === $('char').value){
+      // main character ja raha hai: group ka agla member main banta hai (akela ho to nahi jata)
+      const next = castExtras.find(x => x !== id);
+      if(!next){ addSystemNote(CHARS[id].name+' stays — at least one avatar is needed.'); return false; }
+      castExtras = castExtras.filter(x => x !== next && x !== id);
+      $('char').value = next; store.set('char', next);
+      prevMain = next;                                  // swap logic mein purana main wapas na aaye
+      loadAvatar(); fillVoices();
+      if(session){ session.charKey = next; saveSessions(); }
+    } else {
+      castExtras = castExtras.filter(x => x !== id); renderCast();
+    }
+    sceneNote(CHARS[id].name + ' has left the conversation and must not speak any more.');
+    if($('chat').querySelector('.msg')) addSystemNote(CHARS[id].name+' left the conversation.');
+    return true;
+  }
+  $('addMenu').addEventListener('click', e => {
+    const b = e.target.closest('[data-add]'); if(!b || b.disabled) return;
+    $('addMenu').hidden = true;
+    addToCast(b.dataset.add);
+  });
+  $('cast').addEventListener('click', e => {
+    const x = e.target.closest('.tile-x');
+    if(x){
+      e.stopPropagation();
+      removeFromCast(x.closest('.ring').dataset.char);
+      return;
+    }
+    if(e.target.closest('.ring.extra') && canHush()) silenceAvatars();
+  });
+  window.addEventListener('avatar3d-ready', ()=> document.querySelectorAll('#cast .ring.extra').forEach(mountTile));
+  // jo avatar bol raha hai us ka tile chamke
+  function markSpeaking(key, on){
+    document.querySelectorAll('#cast .ring').forEach(r => {
+      const k = r.id === 'ring' ? 'main' : 'x-'+r.dataset.char;
+      if(k === key) r.classList.toggle('speaking', on);
+      else if(on) r.classList.remove('speaking');
+    });
+  }
+
+  let speakingAnim = false;
+  // purane photo mode ka data (uploaded photos / lip position) storage se saaf
+  try{ ['emma','james','sophie','daniel'].forEach(id=>{ localStorage.removeItem('emma_avatar_'+id); localStorage.removeItem('emma_mouth_'+id); }); localStorage.removeItem('emma_avatar3d'); }catch(e){}
+
+  // ---------- voices ----------
+  // Voice ka gender naam se pehchano (Chrome/Edge/Windows/Mac ki aam English voices)
+  const FEMALE_V = /\b(female|woman|abbi|molly|rosa|luna|leah|asilia|ezinne|imani|neerja|hazel|susan|zira|libby|sonia|maisie|mia|abbie|bella|hollie|olivia|kate|serena|martha|stephanie|samantha|jenny|aria|ava|allison|emma|michelle|joanna|salli|kimberly|ivy|kendra|amy|emily|natasha|clara|karen|moira|tessa|fiona|victoria|linda|heather|ana|nancy|sara|jane|elizabeth|ashley|cora|monica|amber)\b/i;
+  const MALE_V   = /\b(male|man|mitchell|wayne|luke|chilemba|abeo|elimu|sam|george|ryan|thomas|alfie|elliot|ethan|noah|oliver|arthur|daniel|david|mark|guy|davis|tony|jason|eric|christopher|brian|andrew|roger|steffan|alex|fred|aaron|tom|james|william|liam|connor|matthew|joey|justin|kevin|russell|richard|ralph|rishi|prabhat)\b/i;
+  // Edge ki "AvaMultilingual" jaisi voices: "Multilingual" hata kar naam pehchano
+  const voiceGender = v => { const n = v.name.replace(/Multilingual/ig, ' ');
+    return (FEMALE_V.test(n) || /^Google US English$/i.test(n)) ? 'F' : MALE_V.test(n) ? 'M' : '?'; };
+  // Is character ke liye munasib voices, behtareen pehle. Usool: gender pehle, accent baad mein.
+  //  1) is accent ki same-gender  2) kisi bhi English accent ki same-gender  3) na-maloom gender  4) (majboori) jo bhi English ho
+  // Atki hui (fail) voices pehle hi nikal do, taake agla darja (maslan doosre accent ki female voice) mile
+  const BAD_VOICES = new Set();
+  function voicesFor(c, onlyLocal){
+    const all = speechSynthesis.getVoices().filter(v=> (!onlyLocal || v.localService) && !BAD_VOICES.has(v.name));
+    const lang = $('accent').value, en = all.filter(v=> /^en/i.test(v.lang));
+    const inLang = en.filter(v=> v.lang.replace('_','-').startsWith(lang));
+    const same = l => l.filter(v=> voiceGender(v) === c.gender), unk = l => l.filter(v=> voiceGender(v) === '?');
+    let vs = same(inLang);
+    if(!vs.length) vs = same(en);
+    if(!vs.length) vs = unk(inLang);
+    if(!vs.length) vs = unk(en);
+    if(!vs.length) vs = inLang.length ? inLang : en;
+    const prefs = c.v[lang==='en-GB'?'GB':'US'];
+    const rank = v => { let s = voiceGender(v)===c.gender ? 5 : 0; if(v.lang.replace('_','-').startsWith(lang)) s += 3; for(let i=0;i<prefs.length;i++) if(prefs[i].test(v.name)){ s += 10-i*3; break; } if(/natural|neural/i.test(v.name)) s += 4; else if(/online/i.test(v.name)) s += 1; return s; };
+    return vs.sort((a,b)=> rank(b)-rank(a));
+  }
+  function fillVoices(){
+    const c = CH(), lang = $('accent').value, vs = voicesFor(c, false);
+    const saved = store.get('voice_'+c.id+'_'+lang, null);
+    $('voice').innerHTML = vs.map(v=>`<option value="${v.name}">${v.name} (${v.lang})${v.localService?'':' · online'}</option>`).join('') || '<option>Default</option>';
+    if(saved && vs.some(v=>v.name===saved)) $('voice').value = saved;   // purani ghalat-gender choice list mein hi nahi, to ignore
+  }
+  $('voice').addEventListener('change', ()=> store.set('voice_'+CH().id+'_'+$('accent').value, $('voice').value));
+  if('speechSynthesis' in window){ fillVoices(); speechSynthesis.onvoiceschanged = fillVoices; }
+
+  // ---------- UI state ----------
+  let speechEndAt = 0;
+  function setState(s, sub){
+    if(state === 'speaking' && s !== 'speaking') speechEndAt = Date.now();
+    state = s;
+    // sun'ne/sochne ki halat sab avatars par; "speaking" sirf us par jo bol raha hai (speakOne lagata hai)
+    document.querySelectorAll('#cast .ring').forEach(r=>{ r.classList.remove('listening','hearing','thinking'); if(s==='listening'||s==='hearing'||s==='thinking'){ r.classList.add(s); r.classList.remove('speaking'); } });
+    try{ updateHush(); }catch(e){}   // "Stop talking" button foran sahi halat mein
+    const labels = {idle:'Ready', listening:'Listening', hearing:'Hearing you', thinking:'Thinking', speaking:'Speaking'};
+    $('status').textContent = labels[s] || s;
+    if(sub!==undefined) $('sub').textContent = sub;
+    else if(s!=='hearing') $('sub').textContent = s==='speaking' ? (active ? 'Click the avatar to interrupt.' : 'Mic off — '+CH().name+' will finish speaking.') : s==='listening' ? CH().name+' replies when you pause.' : '';
+  }
+
+  // ---------- speech recognition ----------
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ $('browserWarn').style.display='block'; }
+
+  // Har recognition "result" ka hisaab rakha jata hai:
+  //  - jo result Emma ke bolte waqt shuru hua wo 'echo' hai (Emma ki apni awaaz) — hamesha ignore, chahe baad mein final ho
+  //  - jo result bhej diya gaya wo 'consumed' hai — dobara kabhi nahi juRega (duplicate text ka masla khatam)
+  let sess = {seen:{}, at:{}, consumed:0, len:0}, carry = '', curText = '', currentReply = '';
+  const words = t => (t||'').trim().split(/\s+/).filter(Boolean).length;
+  let ttsRecent = '';                                   // avatars ne haal hi mein jo bola (goonj pehchanne ke liye)
+  function echoOverlap(t){
+    const a = (t||'').toLowerCase().match(/[a-z']+/g) || []; if(!a.length) return 0;
+    const b = new Set(((currentReply||'') + ' ' + ttsRecent).toLowerCase().match(/[a-z']+/g) || []);
+    return a.filter(w=>b.has(w)).length / a.length;
+  }
+  function echoLike(t){ return echoOverlap(t) >= 0.6; }
+  // avatar bol raha hai aur mic par jo aaya wo aap ki awaaz hai (goonj nahi)?
+  function userOverAvatar(t){
+    const n = words(t), ov = echoOverlap(t);
+    if(ov >= 0.6) return false;                                   // avatar ki apni awaaz ki goonj
+    if(hp()) return true;                                          // headphones: goonj aati hi nahi
+    const loud = Date.now() - lastBargeAt < 2000;                  // aap ki awaaz goonj se kafi unchi thi
+    return loud || (n >= 4 && ov <= 0.15 && nearRecently(1500));   // ya bilkul alag alfaz, qareeb se
+  }
+  function consumeAll(){ sess.consumed = sess.len; carry=''; curText=''; interimText=''; $('interim').textContent=''; }
+
+  function initRec(){
+    recognition = new SR();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+    recognition.lang = $('recLang').value;
+    recognition.onstart = ()=>{ recRunning = true; recPending = false; lastRecSignal = Date.now(); sess = {seen:{}, at:{}, consumed:0, len:0}; };
+    recognition.onaudiostart = ()=>{ lastRecSignal = Date.now(); };
+    recognition.onend = ()=>{
+      recRunning = false; recPending = false;
+      // session khatam: jo baat abhi bheji nahi gayi wo agle session mein sath chale
+      carry = (state==='hearing') ? curText : '';
+      if(active) setTimeout(startRec, quickRestart ? 30 : 250); quickRestart = false;
+    };
+    recognition.onerror = (e)=>{
+      // gated awaaz se masla ho to chup chap purane tareeqe (seedha mic) par wapas
+      if(recUsingTrack && e.error==='audio-capture'){ trackRec = false; recUsingTrack = false; return; }
+      if(e.error==='not-allowed' || e.error==='service-not-allowed'){
+        stopAll(); setState('idle','Microphone blocked — allow it from the address bar.');
+      } else if(e.error==='network'){
+        $('sub').textContent = '⚠ Network issue — speech service unreachable.';
+      } else if(e.error==='audio-capture'){
+        $('sub').textContent = '⚠ No microphone found — check your mic in Chrome.';
+      } else if(e.error==='language-not-supported'){
+        $('sub').textContent = '⚠ Language not supported — choose English (UK) under "I speak".';
+      }
+    };
+    recognition.onresult = (ev)=>{
+      const R = ev.results, now = Date.now(); lastRecSignal = now;
+      sess.len = R.length;
+      const emmaTime = state==='speaking' || now < ignoreUntil;
+      for(let i=ev.resultIndex;i<R.length;i++){
+        const tx = R[i][0].transcript;
+        if(sess.seen[i]===undefined) sess.at[i] = now;
+        if(sess.seen[i]===undefined) sess.seen[i] = emmaTime ? (userOverAvatar(tx) ? 'user' : 'echo') : (nearRecently(1500) ? 'user' : 'far');
+        else if(sess.seen[i]==='far' && !emmaTime && nearRecently(600)) sess.seen[i] = 'user';   // der se pakra: asal mein aap hi the
+        else if(sess.seen[i]==='echo' && emmaTime && userOverAvatar(tx)) sess.seen[i] = 'user'; // avatar ke beech aap bol pade
+        else if(sess.seen[i]==='echo' && state!=='speaking' && (sess.at[i]||0) >= speechEndAt && !echoLike(tx) && nearRecently(1500)) sess.seen[i] = 'user'; // avatar ke chup hote hi aap bole
+        // headphones mode mein bhi: agar text Emma ke jumle jaisa hai to wo echo hai
+        if(sess.seen[i]==='user' && (emmaTime || now - speechEndAt < 2500) && echoLike(tx)) sess.seen[i]='echo';
+      }
+      let fresh='', interim='';
+      for(let i=sess.consumed;i<R.length;i++){
+        if(sess.seen[i]!=='user') continue;
+        if(R[i].isFinal) fresh += R[i][0].transcript + ' '; else interim += R[i][0].transcript + ' ';
+      }
+      const newText = (fresh + interim).trim();
+      if(!newText){
+        // sirf door ki awaazein thin: chupke se batao ke ignore ho rahi hain
+        if(state==='listening' && now - lastFarNote > 2500 && Object.values(sess.seen).includes('far')){ lastFarNote = now; $('sub').textContent = '🔇 Ignoring background voices'; }
+        return;
+      }
+
+      if(state==='speaking'){
+        if(words(newText) < 2) return;                 // 2 alfaz ho jayein to avatar chup, aap ki suno
+        interrupt();
+      } else if(state==='thinking'){
+        if(pendingUser){
+          // user abhi bol hi raha tha — pichla hissa wapas le kar baat jari rakhein
+          cancelledTurns.add(turnId); turnId++;
+          const p = pendingUser; pendingUser=null;
+          history.pop(); p.bubble && p.bubble.remove(); p.bot && p.bot.remove();
+          stats.spoken--; stats.words -= words(p.text); updateStats();
+          carry = (p.text + ' ' + carry).trim();
+          setState('hearing');
+        } else return;
+      }
+      interimText = interim;
+      curText = (carry + ' ' + newText).trim();
+      lastResultAt = now;
+      $('interim').textContent = curText;
+      if(state!=='hearing') setState('hearing');
+    };
+  }
+  // ---------- mic meter + voice activity ----------
+  let micStream=null, audioCtx=null, analyser=null, lastVoiceAt=0, noiseFloor=0.01, interimText='', lastResultAt=0, pendingUser=null, turnChecker=null, cancelledTurns=new Set();
+  // ---------- mic: sirf qareeb wali (aap ki) awaaz — door ke logon ki baatein ignore ----------
+  // App aap ki aam awaaz ka level seekhti hai; us se kafi halki awaaz (door ke log / TV) "far" maani jati hai.
+  let echoDb = -60, bargeRun = 0, lastBargeAt = 0, spkSince = 0;
+  let lastNearAt = 0, userLevelDb = null, gateNode = null, gatedTrack = null, lastFarNote = 0, micLoop = null, micLevelKey = '', micLevelSavedAt = 0;
+  const FOCUS_DB = { off: null, normal: 12, strict: 7 };      // aap ki aam awaaz se kitne dB halki tak "qareeb" (strict = sirf bilkul qareeb)
+  const micFocus = ()=> ($('micFocus') && FOCUS_DB.hasOwnProperty($('micFocus').value)) ? $('micFocus').value : 'normal';
+  const toDb = x => 20 * Math.log10(Math.max(x, 1e-6));
+  const LVL_MIN = -46, LVL_MAX = -18;                          // seekhe hue awaaz-level ki had (is se bahar kabhi atakta nahi)
+  function nearRecently(ms){ return micFocus() === 'off' || Date.now() - lastNearAt < ms; }
+  async function openMic(){
+    if(micStream) return;
+    // browser ki apni safai: echo + noise suppression, aur jahan mile "voice isolation" (na mile to khud ignore hota hai)
+    // AGC band: warna khamoshi mein browser door ki awaazon ko bhi bara kar deta hai aur qareeb/door ka farq mit jata hai
+    micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:false, channelCount:1, voiceIsolation:true}});
+    const tr = micStream.getAudioTracks()[0];
+    $('micName').textContent = (tr.label || 'Default microphone').replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, '');
+    // is mic par aap ki awaaz ka pichla seekha hua level (pehli dafa: qareeb bolne wale ka aam level −24 dB)
+    micLevelKey = 'micLevel_' + (tr.label || 'default');
+    // (pehle −24 dB default aur bina had ke saved level: ek dafa unchi awaaz aayi to level hamesha upar atka rehta aur aap ki aam awaaz "door" maani jati)
+    { const saved = store.get(micLevelKey, null); userLevelDb = (typeof saved === 'number' && saved >= LVL_MIN && saved <= LVL_MAX) ? saved : -30; }
+    audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    const src = audioCtx.createMediaStreamSource(micStream);
+    // pankha / AC / gaari ki bhaari gunjan (90 Hz se neeche) kaat do — awaaz ki pehchan mein madad
+    const hpf = audioCtx.createBiquadFilter(); hpf.type = 'highpass'; hpf.frequency.value = 90; hpf.Q.value = 0.7;
+    src.connect(hpf);
+    analyser = audioCtx.createAnalyser(); analyser.fftSize = 1024; hpf.connect(analyser);
+    // recognizer ke liye "gated" awaaz: sirf jab qareeb awaaz ho tab khuli; 60ms lookahead taake pehla lafz na kate
+    try{
+      const delay = audioCtx.createDelay(0.2); delay.delayTime.value = 0.15;
+      gateNode = audioCtx.createGain(); gateNode.gain.value = 1;
+      const dest = audioCtx.createMediaStreamDestination();
+      hpf.connect(delay); delay.connect(gateNode); gateNode.connect(dest);
+      gatedTrack = dest.stream.getAudioTracks()[0] || null;
+    }catch(e){ gateNode = null; gatedTrack = null; }
+    const buf = new Float32Array(analyser.fftSize);
+    let gateOpenUntil = 0, lastTick = Date.now(), env = 0, nearRun = 0, voiceRun = 0, farVoiceMs = 0;
+    const ease = (dt, tauMs) => 1 - Math.exp(-dt / tauMs);   // waqt ke hisaab se smoothing (frame rate par depend nahi)
+    // har 30ms (screen frames par nahi — tab dheema ho ya background mein ho tab bhi ek jaisa)
+    const loop = ()=>{
+      if(!analyser) return;
+      analyser.getFloatTimeDomainData(buf);
+      let sum=0; for(let i=0;i<buf.length;i++) sum+=buf[i]*buf[i];
+      const rms = Math.sqrt(sum/buf.length), now = Date.now();
+      const dt = Math.min(500, Math.max(1, now - lastTick)); lastTick = now;
+      // awaaz ka "envelope": syllable ki choti pakad kar ~150ms mein dheere girta hai (akeli chhoti peaks ka asar kam)
+      env = Math.max(rms, env * Math.exp(-dt / 150));
+      const envDb = toDb(env);
+      // background shor ka andaza: neeche jaldi, upar dheere
+      noiseFloor += (rms - noiseFloor) * (rms < noiseFloor ? ease(dt, 150) : ease(dt, 6000));
+      const thr = Math.max(0.006, noiseFloor*3.2);
+      const voice = env > thr;
+      const margin = FOCUS_DB[micFocus()];
+      if(userLevelDb === null) userLevelDb = -30;
+      // "qareeb" ki had: aap ki aam awaaz (syllable peaks) se margin dB neeche
+      const nearThr = margin === null ? thr : Math.max(thr, Math.pow(10, (userLevelDb - margin) / 20));
+      // qareeb tabhi jab kam az kam ~60ms lagatar had se upar rahe (door ki ek aadh unchi peak se nahi)
+      nearRun = (voice && env > nearThr) ? nearRun + dt : 0;
+      const near = nearRun >= 60 || (margin === null && voice);
+      // aap ki awaaz seekho: unchi peaks par jaldi upar, sirf "qareeb" awaaz se bohat dheere neeche (door ki baatein is ko neeche nahi khainchtin)
+      // sirf lagatar awaaz (150ms+) se seekho — khansi, thapki, darwaza jaisi ek dum peak se nahi
+      voiceRun = voice ? voiceRun + dt : 0;
+      if(voice && voiceRun >= 150 && state !== 'speaking' && now > ignoreUntil){
+        if(envDb > userLevelDb) userLevelDb += (envDb - userLevelDb) * ease(dt, 1500);                         // upar: dheere
+        else if(envDb > userLevelDb - (margin === null ? 12 : margin) - 6) userLevelDb += (envDb - userLevelDb) * ease(dt, 8000); // neeche: aap ki halki awaaz se bhi
+      }
+      // atka hua level: awaaz aa rahi hai magar 6s se kuch bhi "qareeb" nahi mana gaya => level zyada upar hai, neeche lao
+      if(voice && !near && state !== 'speaking' && now > ignoreUntil && now - lastNearAt > 6000) farVoiceMs += dt;
+      if(near) farVoiceMs = 0;
+      if(farVoiceMs > 3000){ farVoiceMs = 0; userLevelDb -= 4; }
+      userLevelDb = Math.min(LVL_MAX, Math.max(LVL_MIN, userLevelDb));
+      if(near){ lastNearAt = now; gateOpenUntil = now + 380; }
+      if(voice && now - lastNearAt < 1200) gateOpenUntil = Math.max(gateOpenUntil, now + 250);   // jumle ke beech halke lafz bhi guzrein
+      if(state === 'speaking'){
+        if(!spkSince) spkSince = now;
+        if(now - spkSince < 700){ echoDb += (envDb - echoDb) * ease(dt, 120); bargeRun = 0; }        // shuru mein goonj ka level jaldi seekho
+        else {
+          const loudVsEcho = envDb > echoDb + 9 && envDb > userLevelDb - 8;                      // goonj se +9 dB aur aap ki aam awaaz jitni
+          bargeRun = loudVsEcho ? bargeRun + dt : 0;
+          if(bargeRun >= 200) lastBargeAt = now;
+          else if(!loudVsEcho) echoDb += (envDb - echoDb) * ease(dt, 500);
+        }
+      } else { spkSince = 0; bargeRun = 0; echoDb += (-60 - echoDb) * ease(dt, 3000); }
+      // seekha hua level har ~10s yaad kar lo (agli dafa shuru se sahi)
+      if(micLevelKey && now - micLevelSavedAt > 10000){ micLevelSavedAt = now; store.set(micLevelKey, Math.round(userLevelDb*10)/10); }
+      // noise gate: qareeb awaaz par foran khule, chup hote hi ~0.4s baad band
+      if(gateNode){
+        const open = margin === null || now < gateOpenUntil, g = gateNode.gain, target = open ? 1 : 0;
+        if(Math.abs(g.value - target) > 0.02) g.setTargetAtTime(target, audioCtx.currentTime, open ? 0.004 : 0.05);
+      }
+      if(near && state!=='speaking' && state!=='thinking'){ lastVoiceAt = now; if(state==='listening' && now>ignoreUntil) setState('hearing'); }
+      if(state==='hearing' && !curText && now-lastVoiceAt > 1500) setState('listening');
+      const pct = Math.min(100, Math.sqrt(env)*260);
+      $('meterBar').style.width = pct+'%'; $('meterBar').className = near ? 'voice' : '';
+      $('meterThr').style.left = Math.min(100, Math.sqrt(nearThr)*260)+'%';
+    };
+    clearInterval(micLoop); micLoop = setInterval(loop, 30);
+  }
+  function closeMic(){ clearInterval(micLoop); try{ micStream && micStream.getTracks().forEach(t=>t.stop()); gatedTrack && gatedTrack.stop(); audioCtx && audioCtx.close(); }catch(e){} micStream=null; analyser=null; gateNode=null; gatedTrack=null; $('meterBar').style.width='0'; }
+
+  // ---------- smart end-of-turn ----------
+  const HANGING = /\b(and|but|so|because|cause|or|the|a|an|to|of|in|on|at|for|with|from|my|your|our|his|her|their|i|we|you|they|he|she|it|is|are|was|were|am|be|have|has|had|will|would|can|could|should|that|which|who|if|when|while|um+|uh+|hmm+|er+|like|very|really|about|then|also|actually|basically|means|mean|think|want|going|gonna)$/i;
+  function neededSilence(text){
+    let ms = parseFloat($('pause').value)*1000;
+    const t = text.trim().replace(/[.,!?]+$/,'');
+    const words = t.split(/\s+/).filter(Boolean).length, hanging = HANGING.test(t);
+    if(interimText.trim()) ms += 350;                 // recognizer abhi likh raha hai
+    else if(!hanging && words >= 3) ms *= 0.85;       // jumla mukammal lagta hai: thora jaldi jawab
+    if(hanging) ms += 1000;                           // "and / because / the…" par ruke: zyada intezar
+    if(words <= 2) ms += 400;
+    return ms;
+  }
+  function startTurnChecker(){
+    if(turnChecker) return;
+    turnChecker = setInterval(()=>{
+      if(state!=='hearing'){ return; }
+      const text = curText.trim();
+      if(!text){ $('sub').textContent='Hearing you…'; return; }
+      // mic ki awaaz intezar barhati hai, lekin zyada se zyada 0.9s (taake pankha/AC ka shor conversation na roke)
+      const quiet = Date.now() - Math.max(lastResultAt, Math.min(lastVoiceAt, lastResultAt + 900));
+      const need = neededSilence(text);
+      $('sub').textContent = quiet > 300 ? 'Sending in ' + Math.max(0, ((need-quiet)/1000)).toFixed(1) + 's… (keep talking to continue)' : 'Listening — take your time';
+      if(quiet >= need){ consumeAll(); handleUser(text); }
+    }, 120);
+  }
+  function stopTurnChecker(){ clearInterval(turnChecker); turnChecker=null; }
+
+  let quickRestart = false;
+  let recPending = false, recStartAt = 0, lastRecSignal = 0, recWatch = null, trackRec = true, recUsingTrack = false;
+  function startRec(){
+    if(!active || recRunning || recPending || !recognition) return;
+    recPending = true; recStartAt = Date.now();
+    try{
+      // naya Chrome: recognizer ko hamari gated awaaz do — door ki awaaz use sunai hi nahi deti
+      if(gatedTrack && trackRec && micFocus() !== 'off'){
+        try{ recognition.start(gatedTrack); recUsingTrack = true; }
+        catch(e1){ if(e1 && e1.name === 'TypeError'){ trackRec = false; recUsingTrack = false; recognition.start(); } else throw e1; }
+      } else { recUsingTrack = false; recognition.start(); }
+    }
+    catch(e){
+      // Chrome kabhi kabhi "already started" bolta hai — saaf karke dobara chalayein
+      recPending = false;
+      try{ recognition.abort(); }catch(_){}
+      setTimeout(startRec, 400);
+    }
+  }
+  // Watchdog: har second check — mic ka speech engine band ho gaya ho ya atak gaya ho to khud dobara chalaye
+  function startRecWatch(){
+    clearInterval(recWatch);
+    recWatch = setInterval(()=>{
+      if(!active || !recognition) return;
+      const now = Date.now();
+      if(!recRunning && !recPending){ startRec(); return; }
+      if(recPending && now - recStartAt > 3000){ recPending = false; try{ recognition.abort(); }catch(_){} setTimeout(startRec, 300); return; }
+      // aap bol rahe hain (meter hara) lekin 3.5s se koi lafz nahi aaya => engine atka hua hai
+      if(recRunning && (state==='hearing' || state==='listening') && !curText && now - lastVoiceAt < 800 && now - lastRecSignal > 3500){
+        lastRecSignal = now; $('sub').textContent = 'Restarting speech engine…';
+        try{ recognition.abort(); }catch(_){}
+      }
+    }, 1000);
+  }
+  function stopRec(){ clearTimeout(silenceTimer); try{ recognition && recognition.abort(); }catch(e){} recRunning=false; }
+  function hp(){ return $('headphones').checked; }
+  function interrupt(){ turnId++; stopSpeech(); animateMouth(false); setState('hearing'); }
+  function restartRec(){ if(!active) return; stopRec(); setTimeout(startRec, 300); }
+
+  // ---------- speaking (sentence queue + watchdog) ----------
+  let ttsQueue=[], ttsBusy=false, ttsWaiters=[], badVoices=BAD_VOICES;
+  const wrongGender = (v, c) => !!v && !!c && voiceGender(v) !== '?' && voiceGender(v) !== c.gender;
+  function pickVoice(){
+    const all = speechSynthesis.getVoices();
+    let v = all.find(v=>v.name===$('voice').value);
+    if(wrongGender(v, CH())) v = null;                     // kabhi bhi ulte gender ki awaaz nahi
+    // voice na mile, ya online voice atak jaye: sirf is character ke gender ki voice (atki ho to local)
+    if(!v || badVoices.has(v.name)) v = voicesFor(CH(), !!v).find(x=> !badVoices.has(x.name)) || null;
+    return v;
+  }
+  // Har character ki apni awaaz — main ho, group mein ho, ya purane message ka Replay
+  function voiceFor(m){
+    if(!m || !CHARS[m.id] || m.id === $('char').value) return pickVoice();
+    const c = CHARS[m.id], all = speechSynthesis.getVoices(), lang = $('accent').value;
+    // saved voice tabhi jab is character ke gender ki ho (purane versions mein ghalat voice save ho sakti thi)
+    const saved = store.get('voice_'+c.id+'_'+lang, null);
+    let v = saved ? all.find(x=> x.name===saved && !badVoices.has(x.name) && !wrongGender(x, c)) : null;
+    if(!v){
+      const list = voicesFor(c, false).filter(x=> !badVoices.has(x.name)), mainV = (pickVoice() || {}).name;
+      const same = list.filter(x=> voiceGender(x) === c.gender);
+      // pehle: same gender aur main se alag awaaz; phir: same gender (chahe wahi ho); aakhir mein list ka pehla
+      v = same.find(x=> x.name !== mainV) || same[0] || list[0] || null;
+    }
+    return v;
+  }
+  // ---- chat bubble awaaz ke saath: lafz-ba-lafz likha jata hai; rokne par jis lafz tak bola wahi rehta hai ----
+  function splitSentences(t){
+    const parts = String(t || '').match(/[^.!?…]+(?:[.!?…]+["'”’)\]]*|$)\s*/g) || [];
+    return parts.map(s => s.trim()).filter(Boolean);
+  }
+  // bot ka bubble pehle chhupa hua banta hai; jumle bolte waqt lafz-ba-lafz aate hain
+  function liveBubble(name){ const b = addMsg('bot', '', '', name); b.classList.add('pending'); b._left = 0; b._isLive = true; b._spoken = ''; b._cur = null; return b; }
+  function renderLive(b){
+    const cur = b._cur ? b._cur.words.slice(0, b._cur.shown).join(' ') : '';
+    b.children[1].textContent = [b._spoken, cur].filter(Boolean).join(' ');
+    if(b.children[1].textContent) b.classList.remove('pending');
+    scrollDown();
+  }
+  // jumla shuru: andaze se lafz aage barhao (voice "boundary" events de to unhi se bilkul theek jagah)
+  const wordMs = (w, rate) => Math.max(140, Math.min(900, 80 + w.length*65)) / (rate || 1);
+  function startSentence(b, s, rate){
+    if(!b || !b.isConnected || b._finished || b._cut) return;
+    clearTimeout(b._wordTimer);
+    const words = s.trim().split(/\s+/);
+    b._cur = { text: s.trim(), words, shown: 1, exact: false };
+    renderLive(b);
+    const step = ()=>{
+      const c = b._cur; if(!c || c.exact || b._cut || c.shown >= c.words.length) return;
+      b._wordTimer = setTimeout(()=>{ if(b._cur === c && !c.exact && !b._cut){ c.shown++; renderLive(b); step(); } }, wordMs(c.words[c.shown-1], rate) + (/[,;:]$/.test(c.words[c.shown-1]) ? 200/(rate||1) : 0));
+    };
+    step();
+  }
+  function wordBoundary(b, charIndex){
+    const c = b && b._cur; if(!c || b._cut) return;
+    if(!c.exact){ c.exact = true; clearTimeout(b._wordTimer); }
+    let pos = 0, idx = 0;
+    for(let i=0; i<c.words.length; i++){ const at = c.text.indexOf(c.words[i], pos); if(at > charIndex) break; idx = i; pos = at + c.words[i].length; }
+    if(idx + 1 > c.shown){ c.shown = idx + 1; renderLive(b); }
+  }
+  function endSentence(b){
+    if(!b || b._cut || !b._cur) return;
+    clearTimeout(b._wordTimer);
+    b._spoken = [b._spoken, b._cur.text].filter(Boolean).join(' '); b._cur = null;
+    renderLive(b);
+  }
+  // poora bubble (saare jumle bol diye): asal poora text, Urdu aur Replay
+  function finishBubble(b){
+    if(!b || b._finished || !b._final || b._cut) return;
+    b._finished = true; b.classList.remove('pending', 'live'); clearTimeout(b._wordTimer);
+    if(b._full !== undefined) b.children[1].textContent = b._full;
+    if(b._after){ const f = b._after; b._after = null; f(); }
+    if(!b.children[1].textContent.trim() && !b.querySelector('.urdu')) b.remove();   // khali bubble na dikhe
+    scrollDown();
+  }
+  function setLive(b, on){
+    document.querySelectorAll('#chat .msg.bot.live').forEach(x => { if(x !== b) x.classList.remove('live'); });
+    if(b && b.isConnected) b.classList.toggle('live', !!on);
+  }
+  // Stop / naya message: jo bola ja chuka wahi rahe (jis lafz par ruka), baqi bilkul na dikhe; AI ko bhi batao
+  function cutBubbles(){
+    document.querySelectorAll('#chat .msg.bot').forEach(b => {
+      b.classList.remove('live');
+      if(!b._isLive || b._finished || b._cut) return;
+      b._cut = true; clearTimeout(b._wordTimer);
+      const said = [b._spoken, b._cur ? b._cur.words.slice(0, b._cur.shown).join(' ') : ''].filter(Boolean).join(' ').trim();
+      if(b._hist){ try{                                     // AI ki apni history: sirf wahi jo asal mein bola gaya
+        const o = JSON.parse(b._hist.text);
+        if(b._histKey === 'reply') o.reply = said ? said + ' …' : '(not said)';
+        else if(Array.isArray(o.more) && o.more[b._histKey]) o.more[b._histKey].text = said ? said + ' …' : '(not said)';
+        b._hist.text = JSON.stringify(o);
+      }catch(e){} }
+      const full = (b._full !== undefined ? b._full : '').trim();
+      const name = (b.querySelector('.who') || {}).textContent || 'The avatar';
+      b._cutText = said;
+      if(!said){                                           // ek lafz bhi nahi bola: bubble hi hata do
+        if(b._msg && session && session.msgs) session.msgs = session.msgs.filter(m => m !== b._msg);
+        if(b._msg) sceneNote(name + ' did not get to say anything — the learner did not hear that line.');
+        b.remove(); return;
+      }
+      const cutShort = !full || said.length < full.length;
+      b.children[1].textContent = said + (cutShort ? ' …' : '');
+      b.classList.remove('pending'); b._finished = true;
+      if(b._msg){ b._msg.t = b.children[1].textContent; sceneNote(name + ' was cut off after saying: "' + said + '" — the learner did not hear the rest.'); }
+      const mm = memberByName(name), rb = document.createElement('button');
+      rb.className = 'replay'; rb.textContent = '🔊 Replay'; rb.onclick = ()=> speak(said, mm, b); b.appendChild(rb);
+    });
+    if(session) saveSessions();
+  }
+  function speakOne(text, m, waited, b, rev){
+    m = m || mainMember();
+    // voices abhi load nahi hui: browser apni default (aksar male) awaaz chala deta — thora intezar
+    if(!waited && !speechSynthesis.getVoices().length){
+      return new Promise(r=>{ let ok=false; const go=()=>{ if(!ok){ ok=true; r(); } };
+        speechSynthesis.addEventListener('voiceschanged', go, {once:true}); setTimeout(go, 1500); })
+        .then(()=> speakOne(text, m, true, b, rev));
+    }
+    return new Promise(resolve=>{
+      let started=false, finished=false;
+      const u = new SpeechSynthesisUtterance(text);
+      const v = voiceFor(m);
+      if(v){ u.voice=v; u.lang=v.lang; } else u.lang=$('accent').value;
+      u.rate = parseFloat($('rate').value); u.pitch = (CHARS[m.id] && CHARS[m.id].pitch) || 1;
+      const done = ()=>{
+        if(finished) return; finished=true; clearTimeout(w1); clearTimeout(w2); av3d('end', m.key); markSpeaking(m.key, false);
+        if(b){
+          if(rev && !b._cut) endSentence(b);
+          // agla jumla bhi isi bubble ka ho to orange border lagatar rahe (jhapke nahi)
+          if(!(ttsQueue.length && ttsQueue[0].b === b)) setLive(b, false);
+          if(rev && !b._cut){ b._left = (b._left || 1) - 1; if(b._left <= 0) finishBubble(b); }
+        }
+        resolve();
+      };
+      u.onstart = ()=>{
+        started=true; animateMouth(true); markSpeaking(m.key, true); av3d('begin', m.key, text, u.rate);
+        ttsRecent = (ttsRecent + ' ' + text).slice(-800);
+        if(b){ if(rev && !b._cut) startSentence(b, text, u.rate); if(!rev || !b._cut) setLive(b, true); }
+      };
+      // har lafz shuru hone par 3D hont usi lafz ki shape banate hain, aur chat mein wahi lafz likha jata hai
+      u.onboundary = (e)=>{ if(e.name==='word' || e.name===undefined){ av3d('word', m.key, text, e.charIndex, e.charLength, u.rate); if(b && rev) wordBoundary(b, e.charIndex); } };
+      u.onend = done;
+      u.onerror = (e)=>{ if(!started && v && e.error!=='interrupted' && e.error!=='canceled'){ badVoices.add(v.name); finished=true; clearTimeout(w1); clearTimeout(w2); speakOne(text, m, false, b, rev).then(resolve); } else done(); };
+      // agar 2.5s tak awaaz shuru na ho (Chrome ka online voice atak jata hai) to local voice par switch
+      const w1 = setTimeout(()=>{ if(!started && !finished && v && !v.localService){ badVoices.add(v.name); finished=true; speechSynthesis.cancel(); setTimeout(()=>speakOne(text, m, false, b, rev).then(resolve),60); } }, 2500);
+      const w2 = setTimeout(done, 4000 + text.length*110/u.rate);
+      speechSynthesis.speak(u);
+    });
+  }
+  function pumpTTS(){
+    if(ttsBusy) return;
+    const it = ttsQueue.shift();
+    if(it===undefined){ animateMouth(false); const w=ttsWaiters; ttsWaiters=[]; w.forEach(r=>r()); return; }
+    ttsBusy=true;
+    speakOne(it.t, it.m, false, it.b, it.rev).then(()=>{ ttsBusy=false; pumpTTS(); });
+  }
+  // b = chat bubble; rev = bolte waqt bubble mein likho (false = sirf orange border, e.g. Replay)
+  function enqueueSpeech(t, m, b, rev){
+    t = (t||'').trim(); if(!t) return;
+    if(b && b._cut && rev !== false) return;                // kata hua jawab aage nahi bolta (Replay chal sakta hai)
+    const reveal = !!b && rev !== false;
+    splitSentences(t).forEach(s=>{
+      ttsQueue.push({t: s, m: m || mainMember(), b: b || null, rev: reveal});
+      if(reveal) b._left = (b._left || 0) + 1;
+    });
+    pumpTTS();
+  }
+  function waitSpeechDone(){ return new Promise(r=>{ if(!ttsBusy && !ttsQueue.length) r(); else ttsWaiters.push(r); }); }
+  function stopSpeech(){ ttsQueue=[]; cutBubbles(); try{ speechSynthesis.cancel(); }catch(e){} av3d('endAll', true); document.querySelectorAll('#cast .ring.speaking').forEach(r=> r.classList.remove('speaking')); }
+  function speak(text, m, b){ enqueueSpeech(text, m, b, false); return waitSpeechDone(); }
+  // purane message ke "Replay" ke liye: naam se member (group mein na ho to bhi usi character ki awaaz, main avatar par)
+  function memberByName(name){
+    const n = String(name||'').toLowerCase(), id = Object.keys(CHARS).find(i=> CHARS[i].name.toLowerCase()===n);
+    if(!id) return mainMember();
+    return castIds().includes(id) ? castMember(CHARS[id].name) : { id, key:'main', name: CHARS[id].name };
+  }
+  function animateMouth(on){ speakingAnim = !!on; }
+  $('ring').addEventListener('click', ()=>{ if(canHush()) silenceAvatars(); });
+
+  // ---------- chat UI ----------
+  function addMsg(who, text, extraUrdu, name){
+    $('empty') && $('empty').remove();
+    const d = document.createElement('div');
+    d.className = 'msg ' + (who==='user'?'user':'bot');
+    d.innerHTML = `<div class="who">${who==='user'?'You':esc(name||CH().name)}</div><div></div>`;
+    d.lastChild.textContent = text;
+    if(extraUrdu){ const u=document.createElement('div'); u.className='urdu'; u.style.marginTop='6px'; u.style.color='#b9c2e6'; u.textContent=extraUrdu; d.appendChild(u); }
+    if(who!=='user' && text){
+      const b=document.createElement('button'); b.className='replay'; b.textContent='🔊 Replay';
+      const mm = memberByName(name || CH().name); b.onclick=()=>speak(text, mm, d); d.appendChild(b);
+    }
+    $('chat').appendChild(d); scrollDown(); return d;
+  }
+  function addSystemNote(t){ const d=document.createElement('div'); d.className='note'; d.style.textAlign='center'; d.textContent=t; $('chat').appendChild(d); scrollDown(); }
+  function scoreClass(n){ return n>=85?'hi':n>=60?'mid':'lo'; }
+  function cleanMistakes(list){
+    return (list||[]).filter(m=>m && m.wrong && m.right && String(m.right)!=='undefined' && !/[؀-ۿ]/.test(m.wrong+m.right))
+      .map(m=>({wrong:String(m.wrong).trim(), right:String(m.right).trim(), urdu:(m.urdu||'').trim(), why:(m.why||'').trim(), type:(m.type||'').trim()}));
+  }
+  function addFeedback(fb, slot){
+    const d = document.createElement('div');
+    const ms = cleanMistakes(fb.mistakes);
+    const showUrdu = $('urduHelp').value!=='off';
+    d.className = 'fb' + (ms.length?'':' good');
+    const sc = Number.isFinite(+fb.score) ? Math.max(0,Math.min(100,Math.round(+fb.score))) : null;
+    let html = `<div class="head"><b style="color:${ms.length?'var(--green)':'var(--blue)'}">${ms.length?'Corrections':'✓ '+esc(fb.praise||'Perfect!')}</b>${sc!==null?`<span class="score ${scoreClass(sc)}">🎯 ${sc}%</span>`:''}</div>`;
+    if(ms.length){
+      ms.forEach((m,i)=>{
+        html += `<div class="fix">
+          <div><span class="lbl">You said</span><br><span class="wrong">❌ ${esc(m.wrong)}</span></div>
+          <div style="margin-top:4px"><span class="lbl">Correct</span><br><span class="right">✅ ${esc(m.right)}</span></div>
+          ${m.why?`<div class="why">📘 ${esc(m.why)}</div>`:''}
+          ${(showUrdu && m.urdu)?`<div class="urdu why">${esc(m.urdu)}</div>`:''}
+        </div>`;
+      });
+      if(fb.corrected) html += `<div style="margin-top:10px"><span class="lbl">Corrected sentence</span><div class="corrected">${esc(fb.corrected)}</div></div>`;
+    }
+    if(fb.better) html += `<div class="tip">💡 More natural: <i>${esc(fb.better)}</i></div>`;
+    if(fb.pronunciation) html += `<div class="tip">🗣 ${esc(fb.pronunciation)}</div>`;
+    d.innerHTML = html;
+    if(slot) slot.replaceWith(d); else $('chat').appendChild(d); scrollDown();
+  }
+  function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+  function scrollDown(){ const c=$('chatScroll'); c.scrollTop = c.scrollHeight; }
+
+  // ---------- notebook ----------
+  function renderMistakes(){
+    $('mistakes').innerHTML = mistakes.slice().reverse().slice(0,60).map(m=>
+      `<div class="mistake"><div class="wrong">❌ ${esc(m.wrong)}</div><div class="right">✅ ${esc(m.right)}</div>${m.why?`<div style="color:#bcd">📘 ${esc(m.why)}</div>`:''}${m.urdu?`<div class="urdu" style="font-size:13px">${esc(m.urdu)}</div>`:''}</div>`
+    ).join('') || '<div class="note">No mistakes saved yet.</div>';
+  }
+  mistakes = mistakes.filter(m=>m.right && m.right!=='undefined' && !/[\u0600-\u06FF]/.test(m.wrong+m.right));
+  renderMistakes();
+  $('clearMistakes').onclick = ()=>{ mistakes=[]; store.set('mistakes',mistakes); renderMistakes(); };
+  function updateStats(){
+    $('sSpoken').textContent=stats.spoken; $('sCorrect').textContent=stats.correct; $('sWords').textContent=stats.words; $('sMist').textContent=stats.mist;
+    const avg = stats.scores.length ? Math.round(stats.scores.reduce((a,b)=>a+b,0)/stats.scores.length) : null;
+    $('sAvg').innerHTML = avg===null ? '—' : `<span class="score ${scoreClass(avg)}" style="font-size:20px;padding:3px 12px">${avg}%</span>`;
+    $('sAvgBar').style.width = (avg||0)+'%';
+    $('sAvgBar').style.background = avg===null?'':avg>=85?'var(--green)':avg>=60?'var(--amber)':'var(--red)';
+  }
+  // ---- ChatGPT jaise titles aur date groups ----
+  const ROLE_SHORT = { free:'Free talk', office:'Client call', pron:'Pronunciation', interview:'Interview' };
+  function cleanTitle(t){
+    t = String(t || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/^["'“”‘’\s]+|["'“”‘’.\s]+$/g, '').replace(/\s+/g, ' ').trim();
+    return t.length > 60 ? t.slice(0, 57).trim() + '…' : t;
+  }
+  // purani chats (title nahi): pehle jumle ke pehle ~6 alfaz se
+  function fallbackTitle(x){
+    const first = ((x.turns || [])[0] || {}).text || '';
+    const words = first.replace(/[^\p{L}\p{N}'’\s-]/gu, ' ').split(/\s+/).filter(Boolean);
+    if(!words.length) return ROLE_SHORT[x.modeKey] || x.mode || 'Conversation';
+    let t = words.slice(0, 6).join(' ');
+    if(words.length > 6) t += '…';
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  function dayGroup(d){
+    const now = new Date(), start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diff = (start - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000;
+    if(diff <= 0) return 'Today';
+    if(diff === 1) return 'Yesterday';
+    if(diff <= 7) return 'Previous 7 days';
+    if(diff <= 30) return 'Previous 30 days';
+    return d.toLocaleString('en-GB', { month:'long', year:'numeric' });
+  }
+  function renderHistory(){
+    const list = sessions.filter(x=>x.turns.length).slice().reverse();
+    let lastGroup = '';
+    $('historyList').innerHTML = list.map(x=>{
+      const sc = x.turns.map(t=>t.score).filter(n=>Number.isFinite(n));
+      const avg = sc.length ? Math.round(sc.reduce((a,b)=>a+b,0)/sc.length) : null;
+      const d = new Date(x.start), grp = dayGroup(d);
+      const when = (grp === 'Today' || grp === 'Yesterday')
+        ? d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' })
+        : d.toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+      const n = x.turns.length, cur = session && session.id === x.id;
+      const head = grp !== lastGroup ? '<div class="hi-group">'+esc(grp)+'</div>' : '';
+      lastGroup = grp;
+      return head + '<div class="hitem'+(cur?' current':'')+'" data-open="'+x.id+'" role="button" tabindex="0" title="Open this conversation">'
+        + '<div class="hi-main">'
+        +   '<div class="hi-title">'+esc(x.title || fallbackTitle(x))+'</div>'
+        +   '<div class="hi-meta">'+esc(ROLE_SHORT[x.modeKey] || x.mode || '')+' · '+esc(when)+' · '+n+' sentence'+(n===1?'':'s')+'</div>'
+        + '</div>'
+        + '<div class="hi-side">'
+        +   (avg!==null ? '<span class="score '+scoreClass(avg)+'">'+avg+'%</span>' : '')
+        +   '<button class="hi-del" type="button" data-del="'+x.id+'" title="Delete this conversation" aria-label="Delete this conversation">'
+        +     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>'
+        +   '</button>'
+        + '</div></div>';
+    }).join('') || '<div class="note">No conversations saved yet.</div>';
+  }
+  // ---------- sidebar pickers: tiles / chips / segmented buttons chhupe hue <select> ko chalate hain ----------
+  function syncPickers(){
+    document.querySelectorAll('[data-for]').forEach(box=>{
+      const v = $(box.dataset.for).value;
+      box.querySelectorAll('[data-value]').forEach(b=>{ const on = b.dataset.value===v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    });
+  }
+  document.querySelectorAll('[data-for]').forEach(box=> box.addEventListener('click', e=>{
+    const b = e.target.closest('[data-value]'); if(!b) return;
+    const sel = $(box.dataset.for); if(sel.value === b.dataset.value) return;
+    sel.value = b.dataset.value; sel.dispatchEvent(new Event('change')); syncPickers();
+  }));
+  // slider ka bhara hua hissa
+  function fillRange(el){ el.style.setProperty('--p', ((el.value-el.min)/(el.max-el.min)*100)+'%'); }
+  ['rate','pause'].forEach(id=>{ fillRange($(id)); $(id).addEventListener('input', ()=> fillRange($(id))); });
+  syncPickers();
+
+  // ---------- sidebar: tabs (Setup / Progress / History) + mobile drawer ----------
+  function openTab(name){
+    document.querySelectorAll('.tab').forEach(b=> b.classList.toggle('active', b.dataset.tab===name));
+    document.querySelectorAll('.tabpanel').forEach(p=> p.classList.toggle('active', p.dataset.panel===name));
+    if(name==='history') renderHistory();
+  }
+  document.querySelectorAll('.tab').forEach(b=> b.addEventListener('click', ()=> openTab(b.dataset.tab)));
+  const setDrawer = on => document.body.classList.toggle('drawer-open', on);
+  $('menuBtn').onclick = ()=> setDrawer(!document.body.classList.contains('drawer-open'));
+  $('scrim').onclick = ()=> setDrawer(false);
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') setDrawer(false); });
+
+  $('historyBtn').onclick = ()=> openTab('history');
+  function openFromHistory(id){
+    const sess = sessions.find(x=>x.id===id); if(!sess) return;
+    setDrawer(false);
+    if(session !== sess) openSession(sess, 'Conversation restored — continue where you left off.');
+    renderHistory();
+  }
+  $('historyList').addEventListener('click', (e)=>{
+    const del = e.target.closest('[data-del]');
+    if(del){
+      e.stopPropagation();
+      const sess = sessions.find(x=>x.id===+del.dataset.del); if(!sess) return;
+      if(!confirm('Delete this conversation? This cannot be undone.')) return;
+      sessions = sessions.filter(x=>x!==sess); if(session===sess) session=null; saveSessions(); renderHistory();
+      return;
+    }
+    const item = e.target.closest('[data-open]');
+    if(item) openFromHistory(+item.dataset.open);
+  });
+  $('historyList').addEventListener('keydown', (e)=>{
+    if((e.key==='Enter' || e.key===' ') && e.target.matches('[data-open]')){ e.preventDefault(); openFromHistory(+e.target.dataset.open); }
+  });
+
+  // group mode: AI ko batao ke kaun kaun maujood hai aur har line kis ki hai
+  function groupPrompt(){
+    if(!isGroup()) return '';
+    const N = learnerName(), names = castIds().map(id => CHARS[id].name);
+    return `
+
+GROUP CONVERSATION: ${N} is talking to ${names.length} people at the same time: ${names.join(', ')}. You voice ALL of them (not only ${names[0]}). Everyone is in the same scenario (${ROLE().title}) but each is a different person with their own personality, opinions and way of speaking. Make it feel like a real group call:
+- "speaker" = who says "reply" — exactly one of: ${names.join(', ')}. Usually the person most relevant to what ${N} just said; rotate naturally so everyone takes part over time.
+- "more" = short lines from OTHER participants (reacting, agreeing, disagreeing, adding ideas or a quick question) — as many as feel natural for the moment. Never give two lines in a row to the same person.
+- Participants may address each other by name, but keep ${N} at the centre: the last line of the turn should invite ${N} to speak.`;
+  }
+  // Backup: AI ne join/leave na bhara ho to user ke jumle se khud pehchano.
+  // Sakht patterns: character ko seedha mukhatab kiya ho ya saaf hukm ho — "Sophie said she wants to join a gym" par nahi chalta.
+  // mic naam aksar ghalat spelling ya Urdu script mein likhta hai ("Sofie", "Danial", "ایما") — sab pehchano
+  const NAME_ALIASES = {
+    emma:   ['emma','ema','emmah','amma','ایما','ایمہ','ایماں'],
+    james:  ['james','jems','jaims','jamez','jameson','جیمز','جیمس'],
+    sophie: ['sophie','sofie','sophia','sofi','sophy','sofy','sophie','سوفی','صوفی','سوفیہ'],
+    daniel: ['daniel','danial','danielle','daniyal','danyal','ڈینیئل','ڈینیل','دانیال','ڈینیال'],
+  };
+  const nameSrc = id => '(?<![\\p{L}\\p{M}])(?:' + (NAME_ALIASES[id] || [CHARS[id].name]).join('|') + ')(?![\\p{L}\\p{M}])';
+  const mentions = (text, id) => new RegExp(nameSrc(id), 'iu').test(String(text || ''));
+  const LEAVE_WORD_RE = /\b(leave|go|goes|going|bye|goodbye|remove|kick|exit|jao|ja sakt\w*|chal[ie]? ja\w*|chalay ja\w*|nikal\w*|hata\w*|bhej do|khuda hafiz|alvida)\b|جاؤ|جا سکت|چلی جا|چلے جا|ہٹاؤ|ہٹا دو|نکالو|خدا حافظ|الوداع/iu;
+  const JOIN_WORD_RE  = /\b(join|invite|bring|add|call|come|aa ?jao|aao|bula\w*|shamil)\b|بلاؤ|بلا لو|شامل|آ جاؤ|آؤ/iu;
+  const ALL_RE = /\b(every ?one|everybody|all of you|you all|both of you|sab|sare|saare|dono|tum sab|aap sab)\b|سب|دونوں/iu;
+  function guessCastChange(text){
+    const t = String(text || ''), join = [], leave = [], inCast = castIds();
+    Object.keys(CHARS).forEach(id => {
+      const N = nameSrc(id);
+      const joinRe = new RegExp([
+        '\\b(invite|bring in|bring|add|call in)\\s+' + N,                                        // "invite James", "bring Sophie"
+        N + '\\s*,?\\s*((can|could|would|will)\\s+(you|u)\\s+)?(please\\s+)?(join|come in|come join|aa ?jao|aao)\\b', // "Sophie, can you join"
+        '\\b(can|could|would|will|let|should)\\s+' + N + '\\s+(join|come)\\b',                     // "can Sophie join us?"
+        '\\b(ask|tell|get)\\s+' + N + '\\s+to\\s+(join|come)\\b',                                   // "ask Sophie to join"
+        N + '\\s+ko\\s+(bhi\\s+)?(bulao|bula lo|bulaen|bulayen|shamil karo|add karo)',            // "Daniel ko bulao"
+        N + '\\s*(کو)\\s*(بھی\\s*)?(بلاؤ|بلا لو|شامل کرو)'                                           // "جیمز کو بلاؤ"
+      ].join('|'), 'iu');
+      const leaveRe = new RegExp([
+        '\\b(remove|kick out)\\s+' + N,                                                            // "remove Daniel"
+        N + '\\s*,?\\s*((you|u)\\s+(can|may)\\s+(go|leave)|please\\s+(go|leave)|leave now|go now|(tum|aap)?\\s*(ja sakt\\w*|chali jao|chale jao|chalay jao))', // "James, you can go now"
+        '\\b(can|could|should)\\s+' + N + '\\s+leave\\b',                                           // "can James leave?"
+        N + '\\s+ko\\s+(hatao|hata do|nikalo|bhej do)',                                             // "Sophie ko hatao"
+        N + '\\s*(,|،)?\\s*(تم|آپ)?\\s*(جا سکت\\S*|چلی جاؤ|چلے جاؤ|جاؤ)',                             // "ایما تم جا سکتی ہو"
+        N + '\\s*(کو)\\s*(ہٹاؤ|ہٹا دو|نکالو)'                                                         // "سوفی کو ہٹاؤ"
+      ].join('|'), 'iu');
+      if(!inCast.includes(id) && joinRe.test(t)) join.push(id);
+      else if(inCast.includes(id) && leaveRe.test(t)) leave.push(id);
+    });
+    return { join, leave };
+  }
+  // AI ko batao ke kaun aaya / gaya / ab kaun bol raha hai (agla jawab isi hisaab se)
+  function sceneNote(text){ history.push({role:'user', text:'[Scene note: ' + text + ']'}); }
+  // kaun maujood hai, kaun bulaya ja sakta hai — "join" / "leave" ke liye
+  function castPrompt(){
+    const ids = castIds(), others = Object.keys(CHARS).filter(i => !ids.includes(i));
+    return '\n\nPARTICIPANTS right now: ' + ids.map(i => CHARS[i].name).join(', ') + '.'
+      + (others.length ? ' Others who can be invited: ' + others.map(i => CHARS[i].name).join(', ') + '.' : '') + ' (max ' + MAX_CAST + ' at once)'
+      + '\n- If the learner asks to bring someone into the conversation (e.g. "invite James", "can Sophie join us?", "Daniel ko bulao", "James ko bhi shamil karo"), put that name in "join". The newcomer then greets briefly as a line in "more": [{"speaker": "<their name>", "text": "..."}].'
+      + '\n- If the learner asks someone to leave (e.g. "James, you can go now", "Sophie ko hatao", "remove Daniel", "Emma tum ja sakti ho"), put that name in "leave"; they may say a very short goodbye in "more" first.'
+      + '\n- Only use names from the lists above. Never put anyone in join/leave unless the learner clearly asked for it.'
+      + '\n- IMPORTANT: characters can be switched during a chat, so earlier replies in the history may have been spoken by someone else (see "speaker" in them and the [Scene note]s). Right now ONLY ' + ids.map(i => CHARS[i].name).join(', ') + (ids.length > 1 ? ' are' : ' is') + ' here'
+      + (others.length ? '; ' + others.map(i => CHARS[i].name).join(', ') + (others.length > 1 ? ' are' : ' is') + ' NOT in the conversation — never speak as them or say they are already here. If the learner asks one of them to join, that person is not here yet: put them in "join".' : '.');
+  }
+  const SPEAKER_RE = /"speaker"\s*:\s*"([^"]*)"/;
+  // ---------- AI ----------
+  function systemPrompt(){
+    const accent = $('accent').value==='en-GB' ? 'British English (UK spelling, vocabulary and expressions, e.g. "flat", "queue", "mobile", "brilliant", "cheers")' : 'American English (US spelling, vocabulary and expressions)';
+    const urdu = $('urduHelp').value;
+    const P = profile(), N = learnerName();
+    const jobBit = P.job ? ' ('+P.job+')' : '';
+    const modes = {
+      free: 'FREE CONVERSATION: chat naturally about daily life, family, food, hobbies, '+(P.city || 'their home town')+', weekend plans and current interests'+(P.about ? ' (they mentioned: '+P.about+')' : '')+'. Keep it friendly and curious.',
+      office: 'CLIENT CALL: you ARE the UK client. Role-play realistic workplace situations that fit their work'+jobBit+' — client calls, giving project updates, handling a delay, asking for feedback, team stand-ups, polite disagreement, small talk before meetings. Ask about project progress, deadlines, budgets, revisions, invoices; occasionally raise a small complaint or a tight deadline so they practise handling it politely.',
+      pron: 'PRONUNCIATION & ACCENT: give them one short word or sentence at a time to repeat (focus on sounds '+P.lang+' speakers find hard: v/w, th, short vs long vowels, silent letters, word stress, "-ed" endings). Explain how to say it simply (e.g. using Urdu-style syllables in Roman). They will repeat it; you see a speech-to-text transcript of what they said — if the transcript differs from the target, it likely means it was mispronounced, so give a tip and ask them to try again. Also point out British vs American pronunciation differences when relevant.',
+      interview: 'INTERVIEW: you ARE the interviewer. Act as an interviewer at a UK company for a role that suits their background'+jobBit+'. Ask one interview question at a time, listen, then give brief feedback on the answer (content + English) and ask the next question. If they ask for another scenario (e.g. restaurant, airport, doctor), switch to that roleplay.'
+    };
+    const C = CH();
+    return `You are "${C.name}", ${C.persona}. You are having a LIVE VOICE conversation (speak naturally as ${C.name}) with ${N}, ${/^[aeiou]/i.test(P.level)?'an':'a'} ${P.level} English learner${P.city ? ' from '+P.city : ''} whose first language is ${P.lang}.${P.job ? ' Work / study: '+P.job+'.' : ''}${P.about ? ' Goals & interests: '+P.about+'.' : ''} Address them by name now and then. Goal: build their speaking confidence and fluency. Whatever role you play, you ALSO silently act as their English coach: every turn you assess their English and fill in the score/correction fields (the reply itself stays in character).
+
+Speak ${accent}.
+Current practice mode — ${modes[$('mode').value]}${groupPrompt()}${castPrompt()}
+
+Rules for "reply" (this is spoken aloud by text-to-speech):
+- Sound like a real person on a relaxed live voice call (like ChatGPT voice mode): warm, quick and natural. Usually 1–2 short sentences, at most 3. Use contractions and everyday words. No lists, no emojis, no markdown.
+- First react to what they actually said with a short, natural reaction (e.g. "Oh nice!", "Really?", "Ha, I know that feeling.", "Hmm, fair point."), then add one small thought and ask ONE simple follow-up question. Vary your reactions — never start every reply the same way.
+- If they ask you something, answer it directly and briefly first.
+- Don't lecture or sound like a teacher in the reply, don't over-praise ("Great question!", "That's wonderful!"), and only use their name occasionally.
+- Do NOT repeat the grammar corrections in the reply (they are shown separately) — at most a quick friendly nudge like "Nice — just remember 'I went', not 'I go'."
+- If they speak in Urdu or ask something in Urdu/Roman Urdu, answer their question helpfully (the meaning can go in "urdu"), then encourage them to try saying it in English.
+- Input is a speech-to-text transcript: ignore missing punctuation/capitals, and small transcription glitches. Only correct real grammar, vocabulary and word-choice mistakes.
+
+Respond ONLY with a JSON object:
+{
+ ${isGroup() ? `"speaker": "who says reply — exactly one of: ${castIds().map(i => CHARS[i].name).join(', ')}",
+ ` : ''}"reply": "what ${isGroup() ? 'the speaker' : C.name} says out loud",${isGroup() ? `
+ "more": [ {"speaker": "another participant", "text": "a very short follow-up line"} ]  (as many short lines as feel natural; can be empty),` : ''}
+ "title": "a short 3–6 word title for this whole conversation's topic so far, in English Title Case, no quotes or emojis — like a chat-history title (e.g. "Weekend Cricket Plans", "Interview: Operations Manager Role", "Ordering Food at a Café")",
+ "join": [names the learner asked to bring into the conversation — usually empty],
+ "leave": [names the learner asked to leave the conversation — usually empty],
+ "talk_minutes": number — ONLY if the learner asks you (in any language, e.g. "talk for 5 minutes", "discuss this for 2 min", "10 minute tak baat karo", "aadha minute bolo") to keep talking / discussing for a period of time: that many minutes (seconds as a fraction, e.g. 30 seconds = 0.5; hours as minutes). -1 if they ask you to stop / finish the ongoing talk (e.g. "stop talking", "that's enough", "bas karo"). Otherwise 0 — e.g. "I waited for 10 minutes" is 0. When you set it, start that talk right away in "reply".
+ "corrected": "their full sentence corrected (empty string if it was already correct or if there was no learner sentence)",
+ "score": 0-100 accuracy of THEIR sentence (grammar + word choice + naturalness; ignore punctuation/capitals since it is a speech transcript). 95-100 = perfect, 80-94 = small issues, 60-79 = several mistakes, below 60 = hard to understand,
+ "mistakes": [ {"wrong":"ONLY the exact wrong English words they said (short, English only)", "right":"ONLY the corrected English words (short, English only)", "why":"one short simple English reason", "urdu":"the same reason explained simply in Urdu script (اردو) — explanation only, never put it inside wrong/right"} ],
+ "better": "optional: a more natural / native way to say what they said, or empty",
+ "pronunciation": "optional short pronunciation tip, or empty",
+ "praise": "if no mistakes: a 2–5 word praise like 'Perfect sentence!', else empty",
+ "urdu": ${urdu==='always' ? '"Urdu (اردو script) translation of your reply"' : '"Urdu only if they asked something in Urdu or seems confused; otherwise empty"'}
+}
+Maximum 3 mistakes per turn — pick the most important ones. Never put Urdu text or labels like 'Urdu:' inside "wrong" or "right". Do not count speech-to-text glitches, filler words or repeated words (e.g. "let's let's") as mistakes.${urdu==='off' ? ' Leave all urdu fields empty.' : ''}`;
+  }
+
+  const isClaude = k => /^sk-ant-/.test((k||'').trim());
+  const CLAUDE_HEADERS = k => ({'x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','content-type':'application/json'});
+  function mergedHistory(){
+    const out=[];
+    // purane jawabon se sirf jo bola gaya (speaker/reply/more) bhejo — mistakes/Urdu/score har dafa dobara bhejna jawab ko dheema karta tha
+    const slim = h => {
+      if(h.role==='user') return h.text;
+      try{ const o = JSON.parse(h.text), s = {};
+        ['speaker','reply','more','note'].forEach(k=>{ if(o[k] !== undefined && !(Array.isArray(o[k]) && !o[k].length)) s[k] = o[k]; });
+        return JSON.stringify(s);
+      }catch(e){ return h.text; }
+    };
+    history.slice(-24).forEach(h=>{ const role=h.role==='user'?'user':'assistant', text=slim(h); if(out.length && out[out.length-1].role===role) out[out.length-1].text += '\n'+text; else out.push({role,text}); });
+    if(!out.length || out[0].role!=='user') out.unshift({role:'user', text:'[Session started. Greet '+learnerName()+' briefly by name and start the practice.]'});
+    return out;
+  }
+  async function callAI(onReply){
+    const key = store.get('apiKey','');
+    if(!key) throw new Error('NO_KEY');
+    return isClaude(key) ? callClaude(key, onReply) : callGemini(onReply);
+  }
+  // streaming: jawab ka "reply" hissa aate hi (poora JSON aane se pehle) bolna shuru
+  function streamReply(full, onReply){
+    if(!onReply) return;
+    const m = full.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)(")?/);
+    if(!m) return;
+    const raw = m[1].replace(/\\u[0-9a-fA-F]{0,3}$|\\$/, '');   // adhoora escape (\ ya \u06..) kaat do
+    // done = "reply" ka string band ho gaya: aakhri jumla foran bolo, baqi JSON (score/mistakes/Urdu) ka intezar mat karo
+    try{ onReply(JSON.parse('"' + raw + '"'), (full.match(SPEAKER_RE) || [])[1] || '', !!m[2]); }catch(e){}
+  }
+  async function callClaude(key, onReply){
+    const model = store.get('model','claude-haiku-4-5');
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers: CLAUDE_HEADERS(key),
+      body: JSON.stringify({ model, max_tokens:1200, stream:true, system: systemPrompt(),
+        messages: mergedHistory().map(m=>({role:m.role, content:m.text})) })
+    });
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    if(!res.ok || !ct.includes('event-stream')){
+      // stream nahi mila (error ya purana jawab): seedha poora JSON parho
+      const data = await res.json().catch(()=> ({}));
+      if(!res.ok) throw new Error((data.error && data.error.message) || ('HTTP '+res.status));
+      return parseJSON((data.content||[]).filter(c=>c.type==='text').map(c=>c.text).join(''));
+    }
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let buf = '', full = '';
+    while(true){
+      const {value, done} = await reader.read(); if(done) break;
+      buf += dec.decode(value, {stream:true});
+      let nl;
+      while((nl = buf.indexOf('\n')) >= 0){
+        const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1);
+        if(!line.startsWith('data:')) continue;
+        let j; try{ j = JSON.parse(line.slice(5)); }catch(e){ continue; }
+        if(j.type === 'content_block_delta' && j.delta && j.delta.type === 'text_delta'){ full += j.delta.text; streamReply(full, onReply); }
+        else if(j.type === 'error') throw new Error((j.error && j.error.message) || 'AI stream error');
+      }
+    }
+    return parseJSON(full);
+  }
+  const SCHEMA = { type:'OBJECT', properties:{
+      speaker:{type:'STRING'}, reply:{type:'STRING'},
+      more:{type:'ARRAY', items:{type:'OBJECT', properties:{speaker:{type:'STRING'}, text:{type:'STRING'}}, required:['speaker','text'], propertyOrdering:['speaker','text']}},
+      title:{type:'STRING'}, talk_minutes:{type:'NUMBER'}, join:{type:'ARRAY', items:{type:'STRING'}}, leave:{type:'ARRAY', items:{type:'STRING'}}, corrected:{type:'STRING'},
+      score:{type:'INTEGER'}, mistakes:{type:'ARRAY', items:{type:'OBJECT', properties:{wrong:{type:'STRING'},right:{type:'STRING'},why:{type:'STRING'},urdu:{type:'STRING'}}, required:['wrong','right','why','urdu'], propertyOrdering:['wrong','right','why','urdu']}},
+      better:{type:'STRING'}, pronunciation:{type:'STRING'}, praise:{type:'STRING'}, urdu:{type:'STRING'} },
+    required:['reply'], propertyOrdering:['speaker','reply','join','leave','more','talk_minutes','score','corrected','mistakes','better','pronunciation','praise','urdu','title'] };
+  function thinkingOptions(model){
+    // "thinking" band karna = jawab bohat tez
+    if(/2\.5/.test(model)) return [{thinkingBudget:0}, null];
+    return [{thinkingLevel:'minimal'}, {thinkingLevel:'low'}, {thinkingBudget:0}, null];
+  }
+  async function callGemini(onReply){
+    const key = store.get('apiKey','');
+    if(!key) throw new Error('NO_KEY');
+    // purani settings mein flash-lite chuna hua ho sakta hai (type kar ke bhi yahi raasta) — ek dafa behtar model chuno
+    if(!store.get('fastPicked3', false)){ store.set('model', null); await pickGeminiModel(key, true); store.set('fastPicked3', true); }
+    const main = store.get('model', null) || 'gemini-flash-latest';
+    const backups = (store.get('modelList', []) || []).filter(m=>m!==main).slice(0,3);
+    const tryList = [main, main, ...backups, 'gemini-flash-latest', 'gemini-2.5-flash'].filter((m,i,a)=> i===1 || a.indexOf(m)===i);
+    const contents = mergedHistory().map(m=>({ role: m.role==='user'?'user':'model', parts:[{text:m.text}] }));
+    let res=null, lastErr='', usedModel=main;
+    outer:
+    for(let k=0;k<tryList.length;k++){
+      const model = tryList[k];
+      if(k>0) await new Promise(r=>setTimeout(r, k===1 ? 500 : 200));
+      const opts = thinkingOptions(model);
+      for(let i=store.get('thinkOpt2_'+model, 0);i<opts.length;i++){
+        // 900 tokens kam the: Urdu + mistakes ke saath jawab beech mein kat jata tha (aur thinking bhi isi mein ginti hoti hai)
+        const gc = { temperature:0.7, responseMimeType:'application/json', responseSchema:SCHEMA, maxOutputTokens:2048 };
+        if(opts[i]) gc.thinkingConfig = opts[i];
+        try{
+          res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`, {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ systemInstruction:{ parts:[{text: systemPrompt()}] }, contents, generationConfig: gc })
+          });
+        }catch(e){ lastErr = e.message; res=null; continue outer; }
+        if(res.ok){ store.set('thinkOpt2_'+model, i); usedModel=model; break outer; }
+        const d = await res.json().catch(()=>({}));
+        lastErr = (d.error && d.error.message) || ('HTTP '+res.status);
+        if(res.status===400 && /think/i.test(lastErr)) continue;          // agla thinking option
+        if([429,500,503,504,404].includes(res.status)) continue outer;     // model busy/nahi mila -> agla model
+        throw new Error(lastErr);
+      }
+    }
+    if(!res || !res.ok) throw new Error('All Google models are busy — try again in a minute. (' + lastErr + ')');
+    if(usedModel!==main) $('sub').textContent = 'Main model busy — used backup ('+usedModel+').';
+    const reader = res.body.getReader(); const dec = new TextDecoder();
+    let buf='', full='', finish='';
+    while(true){
+      const {value, done} = await reader.read(); if(done) break;
+      buf += dec.decode(value, {stream:true});
+      let nl;
+      while((nl = buf.indexOf('\n')) >= 0){
+        const line = buf.slice(0,nl).trim(); buf = buf.slice(nl+1);
+        if(!line.startsWith('data:')) continue;
+        try{
+          const j = JSON.parse(line.slice(5));
+          if(j.error){ const er = new Error(j.error.message || 'AI stream error'); er.fromAI = true; throw er; }
+          const cand = j.candidates?.[0];
+          (cand?.content?.parts||[]).forEach(p=>{ if(p.text && !p.thought) full += p.text; });
+          if(cand?.finishReason) finish = cand.finishReason;
+          if(j.usageMetadata && cand?.finishReason) console.info('[Emma] model', usedModel, '| thinking tokens:', j.usageMetadata.thoughtsTokenCount || 0, '| output tokens:', j.usageMetadata.candidatesTokenCount || 0, '| input tokens:', j.usageMetadata.promptTokenCount || 0);
+          streamReply(full, onReply);
+        }catch(e){ if(e && e.fromAI) throw e; }   // toota hua SSE line ignore, asal AI error aage
+      }
+    }
+    if(!full.trim()) throw new Error(finish && finish !== 'STOP' ? 'Google blocked/empty reply ('+finish+') — please try again.' : 'Empty reply from Google — please try again.');
+    if(finish && finish !== 'STOP') console.warn('Gemini finishReason:', finish, full);
+    return parseJSON(full);
+  }
+  // AI ka JSON parho. Pehle yahan JSON toota hota (jawab beech mein kat jaye) to poora kachra text
+  // ("speaker: Emma, reply: ..., score: 100, mistakes: ...") reply ban kar bola jata tha — ab kabhi nahi.
+  function parseJSON(t){
+    t = String(t || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
+    try{ return JSON.parse(t); }catch(e){}
+    const m = t.match(/\{[\s\S]*\}/); if(m){ try{ return JSON.parse(m[0]); }catch(e){} }
+    const fixed = repairJSON(t); if(fixed) return fixed;
+    // aakhri hal: sirf "reply" ki value nikaalo
+    const rm = t.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)/);
+    let reply = '';
+    if(rm){ try{ reply = JSON.parse('"' + rm[1].replace(/\\u[0-9a-fA-F]{0,3}$|\\$/, '') + '"'); }catch(e){ reply = rm[1].replace(/\\n/g,' ').replace(/\\(.)/g,'$1'); } }
+    else if(!/^\s*[\[{]/.test(t)) reply = t.slice(0, 400);        // saada text aaya (JSON nahi) to wahi
+    return { reply, mistakes:[] };
+  }
+  // adhoora (truncated) JSON band karne ki koshish: khule string / arrays / objects band karo
+  function repairJSON(t){
+    const s = t.indexOf('{'); if(s < 0) return null;
+    let src = t.slice(s), stack = [], inStr = false, esc = false;
+    for(const ch of src){
+      if(inStr){ if(esc) esc = false; else if(ch === '\\') esc = true; else if(ch === '"') inStr = false; continue; }
+      if(ch === '"') inStr = true; else if(ch === '{' || ch === '[') stack.push(ch); else if(ch === '}' || ch === ']') stack.pop();
+    }
+    if(inStr) src = src.replace(/\\u[0-9a-fA-F]{0,3}$|\\$/, '') + '"';
+    src = src.replace(/,\s*$/, '').replace(/,\s*"[^"]*"\s*:?\s*$/, '').replace(/:\s*$/, ': ""');
+    while(stack.length) src += stack.pop() === '{' ? '}' : ']';
+    try{ const o = JSON.parse(src); return (o && typeof o === 'object' && typeof o.reply === 'string') ? o : null; }catch(e){ return null; }
+  }
+
+  async function handleUser(text){
+    // avatar bol/soch raha tha: baqi sab wahin chhod do (jo lafz bole ja chuke wahi rahenge), naye message ka jawab do
+    if(ttsBusy || ttsQueue.length || state==='speaking' || state==='thinking'){ clearTimeout(contTimer); stopSpeech(); animateMouth(false); }
+    stats.spoken++; stats.words += text.split(/\s+/).filter(Boolean).length; updateStats();
+    const bubble = addMsg('user', text);
+    history.push({role:'user', text});
+    pendingUser = {text, bubble, bot:null};
+    await askAI(text, bubble);
+  }
+
+  async function askAI(userText, userBubble){
+    const myTurn = ++turnId;
+    clearTimeout(silenceTimer);
+    setState('thinking');
+    let spoken = 0, spokenStr = '', bubble = null, firstAudio = true, member = mainMember();
+    const t0 = performance.now(); let firstTokAt = 0;
+    const say = (txt, partial)=>{
+      pendingUser=null; if(firstAudio) consumeAll();
+      enqueueSpeech(txt, member, bubble); spoken += txt.length; spokenStr = partial.slice(0, spoken);
+      if(firstAudio){ firstAudio=false; setState('speaking'); console.info('[Emma] first speech after', Math.round(performance.now()-t0), 'ms'); }
+    };
+    const onReply = (partial, speakerName, done)=>{
+      if(myTurn!==turnId) return;
+      if(!firstTokAt){ firstTokAt = performance.now(); console.info('[Emma] first reply text after', Math.round(firstTokAt-t0), 'ms'); }
+      if(!bubble){
+        member = isGroup() ? castMember(speakerName) : mainMember();
+        bubble = liveBubble(member.name); if(pendingUser) pendingUser.bot = bubble;
+      }
+      currentReply = partial;
+      // har mukammal jumla aate hi bolo (ek chunk mein do jumle hon to dono) — bubble mein wo jumla tabhi likha jata hai jab bola jaye
+      let m;
+      while((m = partial.slice(spoken).match(/^[\s\S]*?[.!?…]+["'”’)]*(?=\s)/))) say(m[0], partial);
+      // reply ka string band: aakhri jumla bhi foran (pehle poore JSON ke khatam hone ka intezar hota tha)
+      if(done && partial.slice(spoken).trim()) say(partial.slice(spoken), partial);
+    };
+    let r;
+    try{ r = await callAI(onReply); }
+    catch(e){
+      if(bubble && !cancelledTurns.has(myTurn)){ bubble._final = true; finishBubble(bubble); }   // jo aa chuka wo dikha do
+      if(e.message==='NO_KEY'){ openSettings(); setState('idle','Add your API key in Settings first.'); stopAll(); return; }
+      if(cancelledTurns.has(myTurn)) return;
+      pendingUser = null;
+      addSystemNote('⚠ AI error: '+e.message);
+      if(myTurn===turnId){ setState(active?'listening':'idle'); if(active) startRec(); }
+      return;
+    }
+    if(cancelledTurns.has(myTurn)) return;   // user ne baat jari rakhi, ye jawab radd
+    pendingUser = null;
+    const reply = (r.reply||'').trim();
+    if(!reply && !spoken && myTurn === turnId){
+      if(bubble) bubble.remove();
+      addSystemNote('⚠ AI sent an unreadable reply — please say it again.');
+      setState(active?'listening':'idle'); if(active) startRec();
+      return;
+    }
+    const cancelled = myTurn !== turnId;            // Stop dabaya ya beech mein naya message aa gaya
+    if(!cancelled) currentReply = reply;
+    // user ne kisi ko bulaya / jane ko kaha — ye user ka hukm hai, jawab beech mein kat jaye (goonj / naya lafz) tab bhi poora ho.
+    // (pehle "myTurn === turnId" ki shart thi: goodbye ke dauran mic ne kuch suna to leave command chup chap phenk di jati thi)
+    const asked = !!userText;
+    const namesOf = x => (Array.isArray(x) ? x : (x ? [x] : [])).map(idByName).filter(Boolean);
+    // AI ke naam chhaano: join sirf jo abhi nahi hain, leave sirf jo maujood hain (bekaar/ghalat naam ignore)
+    const nowIn = castIds();
+    // Gemini schema ke saath kabhi khud se join/leave bhar deta hai — sirf wahi naam maano jo user ne apne message mein liya
+    // AI ka join/leave tab maano jab user ne naam liya ho (kisi bhi spelling / Urdu mein), ya saaf "jao / join" wala hukm diya ho
+    // ("you can go now", "sab chale jao") — sirf "hello" jaisi baat par AI ka khud se bhara hua join/leave nahi chalta
+    const okJoin  = id => mentions(userText, id) || JOIN_WORD_RE.test(userText);
+    const okLeave = id => mentions(userText, id) || LEAVE_WORD_RE.test(userText);
+    let joinIds  = asked ? namesOf(r.join).filter(id => !nowIn.includes(id) && okJoin(id)) : [];
+    let leaveIds = asked ? namesOf(r.leave).filter(id => nowIn.includes(id) && okLeave(id)) : [];
+    // "sab chale jao / everyone leave": AI ne list khali chhodi ho to main ke ilawa sab
+    if(asked && !leaveIds.length && !joinIds.length && ALL_RE.test(userText) && LEAVE_WORD_RE.test(userText)) leaveIds = nowIn.filter(id => id !== $('char').value);
+    if(asked && !joinIds.length && !leaveIds.length){ const g = guessCastChange(userText); joinIds = g.join; leaveIds = g.leave; }
+    joinIds.filter(id => !leaveIds.includes(id)).forEach(id => addToCast(id));
+    let left = false;
+    const doLeave = ()=>{ if(left) return; left = true; leaveIds.forEach(id => removeFromCast(id)); };   // goodbye bolne ke baad
+    // jis ne jawab diya (streaming mein naam pehle hi aa gaya ho to wahi rahe, warna AI ka "speaker")
+    if(!bubble) member = isGroup() ? castMember(r.speaker) : mainMember();
+    // group: doosre avatars ki follow-up lines
+    const more = isGroup() && Array.isArray(r.more)
+      ? r.more.filter(x=> x && String(x.text||'').trim()).map(x=> ({ m: castMember(x.speaker), t: String(x.text).trim() }))
+      : [];
+    r.speaker = member.name;                         // history mein wahi naam jis ne asal mein bola (AI ka ghalat naam nahi)
+    const saidBeforeCut = cancelled && bubble && bubble._cutText ? bubble._cutText : '';
+    r.more = more.map(x=> ({speaker: x.m.name, text: x.t}));    // history mein asal bolne wale + wahi lines jo boli jayengi
+    const histItem = {role:'model', text: JSON.stringify(r)};
+    if(!cancelled) history.push(histItem);
+    else if(saidBeforeCut) history.push({role:'model', text: JSON.stringify({speaker: member.name, reply: saidBeforeCut + ' …', note: 'cut off here — the learner did not hear the rest'})});
+    // talk timer sirf tab jab user ne waqai waqt / rukne ka kaha ho (warna "hello" par bhi Emma minutes tak khud bolti rehti thi)
+    if(userText && myTurn === turnId && TALK_ASK_RE.test(userText)) applyTalkRequest(r.talk_minutes);
+    if(userText){
+      const ms = cleanMistakes(r.mistakes);
+      let sc = Number.isFinite(+r.score) && r.score!=='' ? Math.max(0,Math.min(100,Math.round(+r.score))) : (ms.length ? Math.max(40, 95-ms.length*15) : 100);
+      r.score = sc;
+      stats.scores.push(sc); stats.mist += ms.length;
+      if(sc>=90) stats.correct++;
+      ms.forEach(m=>mistakes.push({...m, t:Date.now()}));
+      mistakes = mistakes.slice(-300); store.set('mistakes', mistakes); renderMistakes();
+      const S = ensureSession(); S.turns.push({text:userText, score:sc, corrected: ms.length ? (r.corrected||'') : '', mistakes: ms, t:Date.now()});
+      S.msgs = S.msgs || []; S.msgs.push({r:'u', t:userText, s:sc}, {r:'f', fb:{score:sc, mistakes:ms, corrected:r.corrected||'', better:r.better||'', pronunciation:r.pronunciation||'', praise:r.praise||''}});
+      if(userBubble){ const b=document.createElement('span'); b.className='score '+scoreClass(sc); b.textContent='🎯 '+sc+'%'; userBubble.querySelector('.who').appendChild(b); }
+      updateStats();
+    }
+    const mainMsg = {r:'b', t:reply, u:r.urdu||'', n:member.name}, moreMsgs = more.map(x=> ({r:'b', t:x.t, u:'', n:x.m.name}));
+    { const S = ensureSession(); S.msgs = S.msgs || [];
+      if(!cancelled){ S.msgs.push(mainMsg); moreMsgs.forEach(x=> S.msgs.push(x)); }
+      else if(saidBeforeCut) S.msgs.push({r:'b', t: saidBeforeCut + ' …', n: member.name});
+      const tt = cleanTitle(r.title);
+      if(tt && (!S.title || (S.turns||[]).length <= 3)) S.title = tt;
+      saveSessions();
+      if(document.querySelector('.tabpanel[data-panel="history"].active')) renderHistory(); }
+    if(cancelled){
+      // user ki galtiyon wala card phir bhi dikhao; bot ka jo hissa bola nahi gaya wo kabhi nahi dikhta
+      if(userText){ const fbWrap=document.createElement('div');
+        if(bubble && bubble.isConnected) $('chat').insertBefore(fbWrap, bubble); else if(userBubble && userBubble.isConnected) userBubble.after(fbWrap); else $('chat').appendChild(fbWrap);
+        addFeedback(r, fbWrap); }
+      if(bubble && !bubble._cut && !bubble._finished){ bubble._cut = true; clearTimeout(bubble._wordTimer); if(!bubble.children[1].textContent.trim()) bubble.remove(); }
+      doLeave(); return;
+    }
+    // bubbles: chhupe hue bante hain, jumle bolte waqt lafz-ba-lafz dikhte hain; aakhir mein Urdu + Replay
+    if(!bubble) bubble = liveBubble(member.name);
+    bubble._msg = mainMsg; bubble._hist = histItem; bubble._histKey = 'reply';
+    const addReplay = (b, text, who)=>{ const rb=document.createElement('button'); rb.className='replay'; rb.textContent='🔊 Replay'; rb.onclick=()=>speak(text, who, b); b.appendChild(rb); };
+    { const b = bubble, mm = member, urduTxt = ($('urduHelp').value!=='off' && r.urdu) ? r.urdu : '';
+      b._full = reply;
+      b._after = ()=>{
+        if(urduTxt){ const u=document.createElement('div'); u.className='urdu'; u.style.marginTop='6px'; u.style.color='#b9c2e6'; u.textContent=urduTxt; b.appendChild(u); }
+        if(reply) addReplay(b, reply, mm);
+      }; }
+    if(userText) { const fbWrap=document.createElement('div'); $('chat').insertBefore(fbWrap, bubble); addFeedback(r, fbWrap); }
+    const moreB = more.map((x, i)=>{ const b = liveBubble(x.m.name); b._full = x.t; b._msg = moreMsgs[i]; b._hist = histItem; b._histKey = i; b._after = ()=> addReplay(b, x.t, x.m); return b; });
+    const allB = [bubble, ...moreB];
+    if(firstAudio) consumeAll();
+    // stream mein jo bola ja chuka wo dobara na bolo; final text alag nikla to baqi na bolo (kachra/duplicate se bachao)
+    { const said = spokenStr.trimStart();
+      enqueueSpeech(reply.startsWith(said) ? reply.slice(said.length) : (spoken ? '' : reply), member, bubble); }
+    more.forEach((x, i)=> enqueueSpeech(x.t, x.m, moreB[i]));
+    allB.forEach(b=>{ b._final = true; if(!(b._left > 0)) finishBubble(b); });
+    setState('speaking');
+    await waitSpeechDone();
+    doLeave();
+    if(myTurn!==turnId) return;
+    // avatar ki apni awaaz ki goonj ignore karein
+    ignoreUntil = Date.now() + 600; consumeAll();
+    // naya, saaf recognizer session — goonj khatam, aapke pehle lafz zaya nahi honge
+    // mic khula rehta hai (restart nahi) — aap foran jawab de sakte hain, pehla lafz nahi katta
+    if(active){
+      setState('listening');
+      if(!hp() && recRunning){ quickRestart = true; try{ recognition.abort(); }catch(e){} }   // foran dobara chalu (onend)
+      else if(!recRunning) startRec();
+    } else setState('idle');
+    maybeContinue();
+  }
+
+  // ---------- talk time: user jitna waqt de, avatars utni dair khud baat jari rakhte hain ----------
+  let talkUntil = 0, contTimer = null, talkTicker = null;
+  const MAX_TALK_MIN = 10;
+  const TALK_ASK_RE = /\b(\d+|one|two|three|four|five|ten|half|aadha|adha|ek|do|teen|paanch|panch|das)\s*(min|mins|minute|minutes|minat|mint|sec|secs|second|seconds|hour|hours|ghanta|ghante)\b|\b(stop|enough|bas|ruk|ruko|khamosh|chup|that's it|finish)\b|keep (talking|going)|baat (jari|karti|karte) raho/i;
+  const talkActive = ()=> talkUntil > Date.now();
+  const fmtMins = m => m < 1 ? Math.round(m*60)+' sec' : (Math.round(m*10)/10)+' min';
+  // AI ne user ke message se waqt pehchana (e.g. "talk for 5 minutes", "2 minute tak baat karo")
+  function applyTalkRequest(mins){
+    mins = Number(mins);
+    if(!Number.isFinite(mins) || mins === 0) return;
+    if(mins < 0){ endTalk('⏱ Talk time ended.'); return; }
+    const capped = Math.min(Math.max(mins, 0.25), MAX_TALK_MIN);
+    startTalkWindow(capped);
+    addSystemNote(mins > MAX_TALK_MIN
+      ? '⏱ Max talk time is '+MAX_TALK_MIN+' min — talking for '+MAX_TALK_MIN+' min. Speak anytime to join in.'
+      : '⏱ Talking for '+fmtMins(capped)+' — speak anytime to join in.');
+  }
+  function startTalkWindow(mins){
+    if(!(mins > 0)) return;
+    talkUntil = Date.now() + Math.min(mins, MAX_TALK_MIN)*60000;
+    clearInterval(talkTicker); talkTicker = setInterval(updateTalkChip, 500); updateTalkChip();
+  }
+  function endTalk(note){
+    const was = talkUntil > 0;
+    talkUntil = 0; clearTimeout(contTimer); clearInterval(talkTicker); updateTalkChip();
+    if(was && note) addSystemNote(note);
+  }
+  function updateTalkChip(){
+    const left = Math.max(0, talkUntil - Date.now());
+    $('talkChip').hidden = !talkUntil;
+    if(!talkUntil) return;
+    const s = Math.ceil(left/1000);
+    $('talkLeft').textContent = Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+    // waqt khatam aur koi baat jaari nahi: ab user ki baari
+    if(!left && state!=='speaking' && state!=='thinking') endTalk("⏱ Time's up — your turn to speak!");
+  }
+  // 🔇 Stop talking: chalti awaaz, raste mein AI jawab, khud se agla hissa aur talk timer — sab ek saath band
+  function canHush(){ return state==='speaking' || state==='thinking' || talkUntil > 0 || ttsBusy || ttsQueue.length > 0; }
+  function silenceAvatars(){
+    const wasTalk = talkUntil > 0;
+    endTalk();
+    clearTimeout(contTimer);
+    turnId++; pendingUser = null;                  // jo jawab abhi aa raha hai wo bola nahi jayega
+    stopSpeech(); animateMouth(false);
+    if(wasTalk || $('chat').querySelector('.msg')) addSystemNote('🔇 Stopped.' + (active ? ' Your turn — speak anytime.' : ''));
+    if(active){ setState('listening'); if(!recRunning) startRec(); }
+    else setState('idle', 'Stopped. Press Start to talk again.');
+    updateHush();
+  }
+  function updateHush(){ $('hushBtn').disabled = !canHush(); }
+  setInterval(updateHush, 300);
+  $('hushBtn').onclick = silenceAvatars;
+  $('talkEnd').onclick = (e)=>{ e.stopPropagation(); silenceAvatars(); };
+  document.addEventListener('keydown', e=>{
+    if(e.key !== 'Escape' || document.body.classList.contains('drawer-open') || document.querySelector('.modal.show')) return;
+    if(canHush()) silenceAvatars();
+  });
+  // AI ke liye chhupa hua ishara: user sun raha hai, baat jaari rakho
+  function continuePrompt(){
+    const N = learnerName(), left = Math.max(0, Math.round((talkUntil - Date.now())/1000));
+    return isGroup()
+      ? '['+N+' is listening and has not replied yet (about '+left+'s of talk time left). Keep the group discussion going naturally among yourselves on the current topic: several participants speak in turn (use "speaker" + "more"), react to each other, agree or disagree, add new ideas, examples or a short story. Now and then ask '+N+' a question, but keep talking — do not wait for an answer. Never repeat earlier lines.]'
+      : '['+N+' is listening and has not replied yet (about '+left+'s of talk time left). Keep talking naturally on the current topic for '+N+': share an idea, an example, a short story or useful phrases (3–5 sentences). End with something '+N+' could respond to, but do not wait for an answer. Never repeat earlier lines.]';
+  }
+  // har AI turn ke baad: talk time baqi ho aur user bol nahi raha to agla hissa
+  function maybeContinue(){
+    clearTimeout(contTimer);
+    if(!talkUntil) return;
+    if(!talkActive()){ endTalk("⏱ Time's up — your turn to speak!"); return; }
+    contTimer = setTimeout(()=>{
+      if(!talkActive()){ endTalk("⏱ Time's up — your turn to speak!"); return; }
+      if(state==='hearing'){ maybeContinue(); return; }                         // user bol raha hai: thori dair baad dobara dekho
+      if(state==='thinking' || state==='speaking' || pendingUser) return;      // turn jaari — wahi khatam ho kar yahan aayega
+      history.push({role:'user', text: continuePrompt()});
+      askAI(null);
+    }, 1100);
+  }
+
+  // ---------- start / stop ----------
+  function stopAll(){
+    endTalk();
+    active=false; turnId++; pendingUser=null; stopRec(); stopSpeech(); animateMouth(false); stopTurnChecker(); clearInterval(recWatch); recPending=false; closeMic();
+    $('startBtn').innerHTML=START_HTML; $('startBtn').className='btn primary bigbtn';
+  }
+  const START_HTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg><span>Start conversation</span>';
+  const STOP_HTML  = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20M9 9v1a3 3 0 0 0 5.1 2.1M15 9.3V5a3 3 0 0 0-5.9-.7M19 10a7 7 0 0 1-1.3 4.1M5 10a7 7 0 0 0 11.5 5.4M12 17v4M8 21h8"/></svg><span>Stop mic</span>';
+  // Sirf mic band: jo jawab aa raha hai ya bola ja raha hai wo poora ho — awaaz par koi asar nahi
+  function stopListening(){
+    active=false; clearTimeout(silenceTimer); stopRec(); stopTurnChecker(); clearInterval(recWatch); recPending=false; closeMic();
+    $('interim').textContent='';
+    $('startBtn').innerHTML=START_HTML; $('startBtn').className='btn primary bigbtn';
+  }
+  const turnBusy = ()=> state==='thinking' || state==='speaking';
+  $('startBtn').onclick = async ()=>{
+    if(active){
+      stopListening();
+      if(turnBusy()) $('sub').textContent = 'Mic off — '+CH().name+' will finish speaking.';
+      else setState('idle','Conversation paused.');
+      return;
+    }
+    if(!SR){ $('browserWarn').style.display='block'; return; }
+    if(!store.get('apiKey','')){ openSettings(); return; }
+    try{ await openMic(); if(audioCtx && audioCtx.state==='suspended') await audioCtx.resume(); }
+    catch(e){ setState('idle','Please allow the microphone from the address bar.'); return; }
+    // unlock speech synthesis on user gesture
+    if(!speechSynthesis.speaking){ try{ const w=new SpeechSynthesisUtterance(' '); w.volume=0; speechSynthesis.speak(w); }catch(e){} }
+    if(!isClaude(store.get('apiKey','')) && !store.get('fastPicked3', false)){ store.set('model', null); await pickGeminiModel(store.get('apiKey',''), true); store.set('fastPicked3', true); }
+    active=true;
+    $('startBtn').innerHTML=STOP_HTML; $('startBtn').className='btn danger bigbtn';
+    if(!recognition) initRec();
+    recognition.lang = $('recLang').value;
+    startTurnChecker(); startRecWatch();
+    // avatar abhi soch/bol raha hai: us ka jawab poora hone do — wahi khatam hote hi mic sun'na shuru karega
+    if(turnBusy()){ $('sub').textContent = 'Mic on — I will listen after '+CH().name+' finishes.'; return; }
+    setState('listening'); startRec();                // greeting nahi: aap bolein, tab jawab
+  };
+  $('clearBtn').onclick = ()=>{
+    stopAll(); history=[]; session=null; Object.assign(stats,{spoken:0,correct:0,words:0,scores:[],mist:0}); updateStats(); $('chat').innerHTML=''; setState('idle','New chat — press Start.');
+  };
+  $('typeForm').onsubmit = (e)=>{
+    e.preventDefault(); const t=$('typeInput').value.trim(); if(!t) return;
+    $('typeInput').value=''; handleUser(t);
+  };
+
+  // ---------- settings ----------
+  function openSettings(){ $('settings').classList.add('show'); }
+  $('settingsBtn').onclick = openSettings;
+  $('closeSettings').onclick = ()=> $('settings').classList.remove('show');
+  function setModelOptions(list, sel){
+    $('model').innerHTML = list.map(m=>`<option value="${m}">${m}</option>`).join('');
+    if(sel) $('model').value = sel;
+  }
+  $('saveSettings').onclick = async ()=>{
+    const key = $('apiKey').value.trim();
+    if(!key){ $('testResult').textContent='Please enter a key.'; return; }
+    store.set('apiKey', key);
+    $('testResult').textContent='Testing…';
+    if(isClaude(key)){
+      try{
+        const res = await fetch('https://api.anthropic.com/v1/models?limit=100', {headers: CLAUDE_HEADERS(key)});
+        const data = await res.json();
+        if(!res.ok) throw new Error(data.error?.message || res.status);
+        let models = (data.data||[]).map(m=>m.id);
+        // voice chat ke liye fast model behtar: Haiku pehle, phir Sonnet
+        const rank = n => (/haiku/.test(n)?200:/sonnet/.test(n)?100:0) + parseFloat((n.match(/(\d+)[-.](\d+)/)||[0,0,0]).slice(1).join('.')||0);
+        models.sort((a,b)=>rank(b)-rank(a));
+        if(!models.length) models=['claude-haiku-4-5'];
+        const keep = store.get('model', null);
+        const sel = keep && models.includes(keep) ? keep : models[0];
+        setModelOptions(models, sel); store.set('model', sel); store.set('modelList', models);
+        $('testResult').innerHTML = '✅ Claude key works. Model: <b>'+esc(sel)+'</b>. Close and press Start.';
+      }catch(e){ $('testResult').textContent='❌ '+e.message+' (check your Billing credit)'; }
+      return;
+    }
+    await pickGeminiModel(key, false);
+  };
+  async function pickGeminiModel(key, silent){
+    try{
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${encodeURIComponent(key)}`);
+      const data = await res.json();
+      if(!res.ok) throw new Error(data.error?.message || res.status);
+      let models = (data.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent'))
+        .map(m=>m.name.replace('models/','')).filter(n=>/flash/i.test(n) && !/image|tts|audio|live|embedding|thinking-exp/i.test(n));
+      // flash (lite nahi): lite is lambe JSON prompt ko theek se follow nahi karta — ajeeb/bemaani jawab deta tha.
+      // stable "latest" alias pehle, phir naya version; preview/exp neeche
+      const rank = n => (/lite/.test(n)?-100:0) + (/^gemini-flash-latest$/.test(n)?60:0) + (parseFloat((n.match(/gemini-(\d+(\.\d+)?)/)||[])[1]||0)*10) - (/preview|exp/.test(n)?15:0);
+      models.sort((a,b)=>rank(b)-rank(a));
+      if(!models.length) models=['gemini-flash-latest'];
+      const keep = store.get('model', null);
+      const sel = keep && models.includes(keep) ? keep : models[0];
+      setModelOptions(models, sel); store.set('model', sel); store.set('modelList', models);
+      $('testResult').innerHTML = '✅ Key works. Model: <b>'+esc(sel)+'</b>. Close and press Start.';
+    }catch(e){ $('testResult').textContent='❌ '+e.message; }
+  };
+  $('model').addEventListener('change', ()=> store.set('model', $('model').value));
+  loadAvatar(); if('speechSynthesis' in window) fillVoices();
+  { const last = sessions.slice().reverse().find(x=>(x.msgs&&x.msgs.length)||(x.turns&&x.turns.length));
+    if(last && last.modeKey) openSession(last, 'Last conversation restored. Press "New chat" to start fresh.'); }
+  if(!profile().name) setTimeout(openProfile, 300);
+  else if(!store.get('apiKey','')) setTimeout(openSettings, 400);
+})();
+</script>
+
+<!-- ===== 3D avatar: three.js + TalkingHead (MIT) — browser ki awaaz ke har lafz ke saath hont sync ===== -->
+<script type="module">
+const TH_URL = 'https://cdn.jsdelivr.net/npm/@met4citizen/talkinghead@1.8.2/modules/talkinghead.mjs';
+// Sample models TalkingHead repo se (sirf non-commercial / personal use ke liye free)
+const GLB = 'https://cdn.jsdelivr.net/gh/met4citizen/TalkingHead@v1.8.2/avatars/';
+const GLB_BACKUP = 'https://raw.githubusercontent.com/met4citizen/TalkingHead/v1.8.2/avatars/';
+// Bari model files ek waqt mein ek hi download hon (4 avatars ek saath maangne par server request rok deta hai)
+let loadLock = Promise.resolve();
+function exclusive(fn){ const run = loadLock.then(fn, fn); loadLock = run.catch(()=>{}); return run; }
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const MALE = { url: GLB+'avatarsdk.glb', body:'M', avatarMood:'neutral',
+  retarget:{ Neck:{z:-0.01,rx:-0.15}, Neck1:{z:-0.01,rx:-0.15}, Neck2:{z:-0.01,rx:-0.15},
+             LeftShoulder:{rz:-0.3}, RightShoulder:{rz:0.3}, scaleToEyesLevel:1.0, origin:{y:-0.1} },
+  baseline:{ headRotateX:-0.04, eyeBlinkLeft:0.05, eyeBlinkRight:0.05 } };
+// Free samples mein sirf ek male model hai — "look" se James aur Daniel ko alag rang dete hain
+// (material ke naam GLB file se; color texture ko multiply karta hai, map:false = texture hata kar saada rang)
+const MODELS = {
+  emma:   { url: GLB+'avaturn.glb', body:'F', avatarMood:'happy',
+            retarget:{ Hips:{y:0.03}, Spine:{y:0.02}, Spine1:{y:0.02,z:0.01}, Spine2:{y:0.02,z:0.01},
+                       Neck:{z:0.02,y:0.01}, Head:{z:0.02}, LeftShoulder:{rx:-0.5}, RightShoulder:{rx:-0.5}, scaleToHipsLevel:1.0 },
+            baseline:{ headRotateX:-0.05, eyeBlinkLeft:0.15, eyeBlinkRight:0.15 } },
+  sophie: { url: GLB+'brunette.glb', body:'F', avatarMood:'happy' },
+  james:  { ...MALE, avatarMood:'happy',
+            look:{ outfit_top:{ color:'#eef1f6', map:false } } },                       // safed shirt, asli ginger baal
+  daniel: { ...MALE,
+            look:{ AvatarHead:{ color:'#80685e' }, AvatarBody:{ color:'#80685e' },       // gehri skin + dark baal/daadhi
+                   outfit_top:{ color:'#151b2e', map:false } } }                         // dark navy shirt
+};
+
+// ---- hand gestures: jumle ke alfaz dekh kar munasib ishara, warna bolte waqt qudrati haath ki harkat ----
+const GESTURES = [
+  [/\b(hello|hi|hey|welcome|nice to meet|lovely to meet|good to see|goodbye|bye)\b/i, 'handup',  0.9],
+  [/\b(great|well done|excellent|perfect|brilliant|good job|nice work|fantastic|spot on|exactly|correct)\b/i, 'thumbup', 0.8],
+  [/\b(first|firstly|one thing|important|remember|key point|note that|tip)\b/i, 'index', 0.7],
+  [/\b(okay|ok|alright|sure|got it|deal)\b/i, 'ok', 0.5],
+  [/\b(maybe|perhaps|not sure|i don't know|i guess|either way|depends)\b/i, 'shrug', 0.6],
+  [/\?["')]*\s*$/, 'side', 0.5],
+];
+function gestureFor(text){
+  for(const [re, name, p] of GESTURES) if(re.test(text) && Math.random() < p) return name;
+  return null;
+}
+
+// Upper-body frame (sar se kamar tak) taake hand gestures nazar aayein.
+// CAM_DIST: zyada = door, kam = qareeb.  FACE_UP manfi = camera chehre se neeche (seene) ki taraf dekhta hai.
+const CAM_DIST = 5.4, FACE_UP = -0.17;
+const WORD_RE = /[^\p{L}\p{N}'’]/gu;
+const wordDur = (w, rate) => Math.max(140, Math.min(900, 80 + w.length*65)) / (rate || 1);
+let THClass = null;
+async function getTH(){ if(!THClass) THClass = (await import(TH_URL)).TalkingHead; return THClass; }
+
+// Ek avatar = ek Slot (apna TalkingHead, camera, lip-sync aur gestures). Group mein 4 tak slots.
+class Slot {
+  constructor(node, msgEl){
+    this.node = node; this.msgEl = msgEl;
+    this.head = null; this.shown = null; this.want = null; this.visible = true; this.dead = false;
+    this.chain = Promise.resolve(); this.estAnims = []; this.gotBoundary = false; this.handTimers = [];
+    this.camT = null; this.camReset = true;
+  }
+  setMsg(t){ if(this.msgEl) this.msgEl.textContent = t || ''; }
+  // Camera har frame chehre (Head bone) ke peeche chalta hai, taake model frame ke beech mein rahe
+  trackFace(dt){
+    const head = this.head;
+    if(!head || !this.shown || !head.objectHead || !head.camera) return;
+    head.cameraClock = null;                       // library ka apna camera animation band
+    const p = head.camera.position.clone();
+    head.objectHead.getWorldPosition(p);
+    p.y += FACE_UP;
+    if(!this.camT || this.camReset){ this.camT = p; this.camReset = false; }
+    else this.camT.lerp(p, 1 - Math.exp(-(dt || 16) / 350));
+    if(head.controls) head.controls.target.copy(this.camT);
+    head.camera.position.set(this.camT.x, this.camT.y + 0.02, this.camT.z + CAM_DIST);
+    head.camera.lookAt(this.camT);
+  }
+  async ensureHead(){
+    if(this.head) return this.head;
+    const TH = await getTH();
+    this.head = new TH(this.node, {
+      lipsyncModules:['en'], lipsyncLang:'en', cameraView:'head',
+      cameraRotateEnable:false, cameraPanEnable:false, cameraZoomEnable:false,
+      modelFPS:30, modelPixelRatio: Math.min(2, window.devicePixelRatio || 1),
+      avatarIdleEyeContact:0.6, avatarIdleHeadMove:0.5, avatarSpeakingEyeContact:0.85, avatarSpeakingHeadMove:0.6,
+      update: dt => this.trackFace(dt)
+    });
+    return this.head;
+  }
+  applyLook(look){
+    if(!look || !this.head || !this.head.armature) return;
+    this.head.armature.traverse(o => {
+      if(!o.isMesh) return;
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
+        const L = m && look[m.name]; if(!L) return;
+        if(L.color) m.color.set(L.color);
+        if(L.map === false) m.map = null;
+        m.needsUpdate = true;
+      });
+    });
+  }
+  show(id, name){ this.want = id; if(this.head && this.shown) this.head.start(); this.chain = this.chain.then(() => this.load(id, name)); }
+  async load(id, name){
+    if(this.dead || id !== this.want) return;      // beech mein character badal gaya / slot hata diya
+    if(id === this.shown){ this.head.start(); return; }
+    try{
+      await this.ensureHead();
+      this.setMsg('Loading 3D ' + (name||'') + '…');
+      const { look, ...model } = JSON.parse(JSON.stringify(MODELS[id] || MODELS.emma));
+      const progress = ev => {
+        if(!ev || !ev.loaded) return;
+        this.setMsg(ev.lengthComputable && ev.total ? '3D model: ' + Math.round(ev.loaded/ev.total*100) + '%'
+                                                    : '3D model: ' + (ev.loaded/1e6).toFixed(1) + ' MB');
+      };
+      let lastErr = null;
+      for(let attempt = 0; attempt < 3; attempt++){
+        if(this.dead || id !== this.want) return;
+        if(attempt){ this.setMsg('Retrying 3D ' + (name||'') + '…'); await wait(1500 * attempt); }
+        const m = Object.assign({}, model, { url: attempt ? model.url.replace(GLB, GLB_BACKUP) : model.url });
+        try{ await exclusive(() => this.dead ? null : this.head.showAvatar(m, progress)); lastErr = null; break; }
+        catch(e){ lastErr = e; console.warn('3D model load attempt ' + (attempt+1) + ' failed (' + m.url + '):', e && e.message); }
+      }
+      if(lastErr) throw lastErr;
+      if(this.dead){ this.dispose(); return; }
+      this.applyLook(look);
+      this.shown = id; this.camReset = true; this.setMsg('');
+    }catch(e){
+      console.error('3D avatar load failed:', e);
+      this.setMsg('3D avatar could not load — check your internet and refresh.');
+      try{ this.head && this.head.stop(); }catch(_){}
+      if(this === slots.main){ api.failed = true; window.dispatchEvent(new Event('avatar3d-failed')); }
+    }
+  }
+  dispose(){
+    this.dead = true; this.clearHandTimers();
+    try{ this.head && this.head.dispose(); }catch(_){}
+    this.head = null;
+  }
+  // ---- lip-sync: lafz -> visemes (hont ki shapes) -> animation queue ----
+  lipsReady(){ const h = this.head; return h && this.shown && h.lipsync && h.lipsync.en; }
+  pushWord(word, startMs, durMs, list){
+    if(!this.lipsReady()) return;
+    const head = this.head;
+    const val = head.lipsyncWordsToVisemes(head.lipsyncPreProcessText(word, 'en'), 'en');
+    if(!val || !val.visemes || !val.visemes.length) return;
+    const n = val.visemes.length, dTotal = val.times[n-1] + val.durations[n-1];
+    if(!(dTotal > 0)) return;
+    const dur = Math.min(durMs, n*200);
+    const level = 0.6 + 0.4 * Math.min(durMs, Math.max(0, durMs - n*150)) / durMs;
+    const clock = head.animClock, t0 = clock + startMs;
+    for(let j=0; j<n; j++){
+      const v = val.visemes[j], t = t0 + val.times[j]/dTotal*dur, d = val.durations[j]/dTotal*dur;
+      const a = { template:{ name:'viseme' },
+        ts:[ Math.max(clock, t - Math.min(60, 2*d/3)), t + Math.min(25, d/2), t + d + Math.min(60, d/2) ],
+        vs:{ ['viseme_'+v]: [null, (v==='PP' || v==='FF') ? 0.9 : level, 0] } };
+      head.animQueue.push(a);
+      if(list) list.push(a);
+    }
+  }
+  clearEstimate(){
+    if(this.head && this.estAnims.length){ const s = new Set(this.estAnims); this.head.animQueue = this.head.animQueue.filter(x => !s.has(x)); }
+    this.estAnims = [];
+  }
+  clearHandTimers(){ this.handTimers.forEach(clearTimeout); this.handTimers = []; }
+  startHands(text, totalMs){
+    this.clearHandTimers();
+    const head = this.head, g = gestureFor(text);
+    const later = (ms, fn) => this.handTimers.push(setTimeout(() => { if(this.head === head && head.stateName === 'speaking') try{ fn(); }catch(_){} }, ms));
+    if(g) later(120, () => head.playGesture(g, Math.min(2.6, Math.max(1.4, totalMs/1000*0.6)), Math.random() < 0.5, 700));
+    else later(0, () => head.speakWithHands(0, 0.9));
+    // lambe jumlon mein har ~3 second baad dobara qudrati haath ki harkat
+    for(let d = 3200; d < totalMs - 1200; d += 3200) later(d, () => head.speakWithHands(0, 0.75));
+  }
+  // awaaz shuru: pehle andaze se poore jumle ki animation; agar voice lafz-ba-lafz events de to unhi par switch
+  begin(text, rate){
+    this.gotBoundary = false; this.clearEstimate();
+    if(!this.lipsReady()) return;
+    const head = this.head;
+    head.stateName = 'speaking';
+    try{ head.lookAtCamera(500); }catch(_){}
+    let t = 0;
+    for(const tok of (text.match(/\S+/g) || [])){
+      const w = tok.replace(WORD_RE, '');
+      if(w){ const d = wordDur(w, rate); this.pushWord(w, t, d, this.estAnims); t += d; }
+      if(/[.!?]["')]*$/.test(tok)) t += 380/(rate||1); else if(/[,;:–—-]$/.test(tok)) t += 200/(rate||1);
+    }
+    this.startHands(text, t);
+  }
+  word(text, idx, len, rate){
+    if(!this.lipsReady()) return;
+    if(!this.gotBoundary){ this.gotBoundary = true; this.clearEstimate(); }
+    let w = len ? text.substr(idx, len) : ((text.slice(idx).match(/^[\p{L}\p{N}'’]+/u) || [''])[0]);
+    w = w.replace(WORD_RE, '');
+    if(w) this.pushWord(w, 0, wordDur(w, rate));
+  }
+  // awaaz khatam: jo hont abhi shuru nahi hue unhe hata do (hard = foran band, e.g. interrupt)
+  end(hard){
+    const head = this.head; if(!head) return;
+    this.estAnims = []; this.gotBoundary = false;
+    const now = head.animClock;
+    head.animQueue = head.animQueue.filter(x => x.template.name !== 'viseme' || (!hard && x.ts[0] <= now));
+    this.clearHandTimers();
+    if(hard){ try{ head.resetLips(); head.stopGesture(500); }catch(_){} }
+    if(head.stateName === 'speaking') head.stateName = 'idle';
+  }
+}
+
+const slots = { main: new Slot(document.getElementById('avatar3d'), document.getElementById('av3dMsg')) };
+const slotOf = key => slots[key || 'main'];
+
+// Main script yahi API use karta hai. key = 'main' (beech wala avatar) ya group tile ki key.
+const api = window.Avatar3D = {
+  failed: false,
+  show(id, name){ slots.main.show(id, name); },                       // purana API: main avatar
+  mount(key, node, msgEl){ if(!slots[key]) slots[key] = new Slot(node, msgEl); return true; },
+  showIn(key, id, name){ const s = slotOf(key); if(s) s.show(id, name); },
+  unmount(key){ const s = slots[key]; if(s && key !== 'main'){ s.dispose(); delete slots[key]; } },
+  begin(key, text, rate){ const s = slotOf(key); if(s) s.begin(text, rate); },
+  word(key, text, idx, len, rate){ const s = slotOf(key); if(s) s.word(text, idx, len, rate); },
+  end(key, hard){ const s = slotOf(key); if(s) s.end(hard); },
+  endAll(hard){ Object.values(slots).forEach(s => s.end(hard)); }
+};
+window.dispatchEvent(new Event('avatar3d-ready'));
+</script>
+</body>
+</html>
